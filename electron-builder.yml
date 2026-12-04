@@ -1,0 +1,58 @@
+# electron-builder configuration — Windows x64 installer (NSIS) + portable build.
+appId: ru.echoofthevoid.launcher
+productName: Echo of the Void Launcher
+copyright: Copyright © 2026 Echo of the Void
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: config
+    to: config
+  - from: build/icon.png
+    to: icon.png
+asar: true
+# The launcher ships its own updater (src/main/updater): no electron-updater metadata is generated.
+publish: []
+compression: maximum
+electronLanguages: [ru, en-US]
+
+win:
+  icon: build/icon.ico
+  executableName: EchoOfTheVoid
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  requestedExecutionLevel: asInvoker
+  # Code signing: set CSC_LINK / CSC_KEY_PASSWORD env vars (see docs/BUILD_WINDOWS.md).
+
+nsis:
+  artifactName: EchoOfTheVoid-Setup.exe
+  oneClick: false
+  perMachine: true                    # installs into C:\Program Files
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Эхо Пустоты
+  menuCategory: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  uninstallDisplayName: Эхо Пустоты Launcher
+  deleteAppDataOnUninstall: false     # settings, accounts and the game stay across updates/reinstalls
+  runAfterFinish: true
+  multiLanguageInstaller: true
+  installerLanguages: [ru_RU, en_US]
+  language: "1049"
+  unicode: true
+
+portable:
+  artifactName: EchoOfTheVoid-Portable.exe
+  unpackDirName: EchoOfTheVoidPortable
+

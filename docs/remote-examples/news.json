@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "season-1",
+      "title": "Сезон I: Пробуждение Пустоты",
+      "date": "2026-12-10T18:00:00Z",
+      "description": "Открываем первый сезон! Новые руины на краю мира, ивент «Эхо» в эти выходные и награды для первых исследователей.",
+      "image": "https://raw.githubusercontent.com/OWNER/REPO/main/news/season-1.jpg",
+      "url": "https://example.org/news/season-1",
+      "tag": "Сезон"
+    },
+    {
+      "id": "voice",
+      "title": "Голосовой чат включён",
+      "date": "2026-12-05T12:00:00Z",
+      "description": "Нажмите V в игре, чтобы открыть настройки голосового чата. Микрофон по умолчанию — push-to-talk на клавишу Caps Lock.",
+      "image": null,
+      "url": null,
+      "tag": "Гайд"
+    }
+  ]
+}

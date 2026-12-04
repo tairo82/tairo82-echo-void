@@ -1,0 +1,25 @@
+{
+  "latest": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-04T18:26:24.552Z",
+      "notes": [
+        "Первый релиз лаунчера Эхо Пустоты",
+        "Голосовой чат и эмоции"
+      ],
+      "files": {
+        "setup": {
+          "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/EchoOfTheVoid-Setup.exe",
+          "sha256": "f0530e61096783006d4f82c6adbfe9ee77daed90d4ca343003dbfd5ffb1b865c",
+          "size": 114297505
+        },
+        "portable": {
+          "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/EchoOfTheVoid-Portable.exe",
+          "sha256": "eda0458b7140f80afd6b975db2c75fddc1a6a5d233c0a72c51b052f4ec614e92",
+          "size": 103592189
+        }
+      }
+    }
+  ]
+}
