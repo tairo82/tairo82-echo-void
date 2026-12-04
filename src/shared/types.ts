@@ -48,7 +48,7 @@ export interface InstanceDefinition {
   name: string;
   description: string;
   minecraftVersion: string;
-  loader: { type: 'vanilla' } | { type: 'fabric'; version: string };
+  loader: { type: 'vanilla' } | { type: 'fabric'; version: string } | { type: 'neoforge'; version: string };
   server: { host: string; port: number };
   mods: ModSpec[];
   /** Release channels accepted for 'latest' mod resolution */
@@ -110,6 +110,7 @@ export type LaunchStage =
   | 'java'
   | 'client'
   | 'libraries'
+  | 'loader'
   | 'assets'
   | 'mods'
   | 'verify'

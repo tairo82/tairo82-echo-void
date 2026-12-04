@@ -65,7 +65,8 @@ describe('remote content validation', () => {
   it('bundled config is valid', () => {
     const list = validateInstances(JSON.parse(readFileSync('config/instances.json', 'utf8')));
     expect(list[0].id).toBe('echo-of-the-void');
-    expect(list[0].mods.map((m) => m.role)).toEqual(['voice', 'emotes', 'library']);
+    expect(list[0].mods.map((m) => m.role)).toEqual(['voice', 'emotes']);
+    expect(list[0].loader.type).toBe('neoforge');
   });
   it('instances: rejects malicious values', () => {
     const base = { id: 'x', minecraftVersion: '26.3', loader: { type: 'fabric', version: '0.20.1' }, server: { host: 'play.example.org', port: 25565 } };

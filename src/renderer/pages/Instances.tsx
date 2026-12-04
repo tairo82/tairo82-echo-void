@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, FolderOpen, Server, Sparkles, Wrench } from 'lucide-react';
 import { api, errorText, useStore } from '../services/store';
+import { loaderLabel } from '../../shared/format';
 import { Emblem } from '../components/Logo';
 import { Badge, Button, Card, PageHeader } from '../components/ui';
 import { ProgressLine } from '../components/ProgressLine';
@@ -38,7 +39,7 @@ export function InstancesPage() {
                   <p className="mt-2 max-w-2xl text-sm text-zinc-400">{inst.description}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Badge tone="zinc">Minecraft {inst.minecraftVersion}</Badge>
-                    <Badge tone="zinc">{inst.loader.type === 'fabric' ? `Fabric ${inst.loader.version}` : 'Vanilla'}</Badge>
+                    <Badge tone="zinc">{loaderLabel(inst.loader)}</Badge>
                     <Badge tone="zinc"><Server size={11} /> {inst.server.host ? `${inst.server.host}:${inst.server.port}` : '—'}</Badge>
                   </div>
                   <div className="mt-5 flex gap-2">

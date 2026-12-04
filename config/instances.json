@@ -4,14 +4,13 @@
       "id": "echo-of-the-void",
       "name": "Эхо Пустоты",
       "description": "Survival-сервер о загадочном мире Пустоты. Голосовой чат и эмоции — встроены.",
-      "minecraftVersion": "26.3",
-      "loader": { "type": "fabric", "version": "0.20.1" },
+      "minecraftVersion": "1.21.1",
+      "loader": { "type": "neoforge", "version": "21.1.268" },
       "server": { "host": "", "port": 25565 },
       "modChannels": ["release", "beta"],
       "mods": [
         { "project": "simple-voice-chat", "role": "voice", "version": "latest", "required": true },
-        { "project": "emotecraft", "role": "emotes", "version": "latest", "required": true },
-        { "project": "fabric-api", "role": "library", "version": "latest", "required": true }
+        { "project": "emotecraft", "role": "emotes", "version": "latest", "required": true }
       ],
       "accent": "#8b5cf6"
     }

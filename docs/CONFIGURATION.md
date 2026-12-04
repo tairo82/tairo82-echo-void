@@ -25,14 +25,13 @@
       "id": "echo-of-the-void",
       "name": "Эхо Пустоты",
       "description": "…",
-      "minecraftVersion": "26.3",
-      "loader": { "type": "fabric", "version": "0.20.1" },
+      "minecraftVersion": "1.21.1",
+      "loader": { "type": "neoforge", "version": "21.1.268" },
       "server": { "host": "play.your-domain.ru", "port": 25565 },
       "modChannels": ["release", "beta"],
       "mods": [
         { "project": "simple-voice-chat", "role": "voice",   "version": "latest", "required": true },
-        { "project": "emotecraft",        "role": "emotes",  "version": "latest", "required": true },
-        { "project": "fabric-api",        "role": "library", "version": "latest", "required": true }
+        { "project": "emotecraft",        "role": "emotes",  "version": "latest", "required": true }
       ]
     }
   ]
@@ -43,11 +42,16 @@
 - Статус и онлайн берутся по стандартному протоколу Server List Ping — отдельный API не нужен.
 - При включённой настройке «Сразу подключаться к серверу» игра стартует сразу в мультиплеер (Quick Play).
 - `minecraftVersion` — версия из официального манифеста Mojang. При смене версии проверьте, что
-  моды и Fabric её поддерживают (Fabric Meta / Modrinth), иначе лаунчер сообщит о несовместимости.
+  загрузчик и моды её поддерживают (NeoForge Maven / Modrinth), иначе лаунчер сообщит о несовместимости.
 - `mods[].version`: `latest` — свежая совместимая версия из разрешённых каналов `modChannels`;
   либо точный ID/номер версии Modrinth для фиксации (рекомендуется, чтобы совпасть с плагином на сервере).
-  Обязательные зависимости (например, Player Animation Library для Emotecraft) подтягиваются автоматически.
-- `loader.version` — конкретная версия Fabric Loader или `latest` (последняя стабильная).
+  Обязательные зависимости из Modrinth подтягиваются автоматически.
+- `loader` — `{ "type": "neoforge", "version": "21.1.268" }` (или `"latest"` — новейшая сборка NeoForge для этой версии Minecraft),
+  `{ "type": "fabric", "version": "0.16.14" }` или `{ "type": "vanilla" }`.
+  **Рекомендуется указывать ту же версию NeoForge, что стоит на сервере.**
+- NeoForge устанавливается так же, как официальным установщиком: скачивается `neoforge-<версия>-installer.jar`
+  с `maven.neoforged.net` (проверка SHA-1), библиотеки и процессоры, затем процессоры запускаются через Java и собирают
+  пропатченный клиент. Повторно они выполняются только если результат отсутствует или при «Проверить и восстановить».
 
 ### Удалённая конфигурация инстансов
 

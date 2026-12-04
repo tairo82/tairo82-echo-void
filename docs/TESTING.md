@@ -7,8 +7,8 @@
 
 ```bash
 npm test                       # 33 модульных теста (vitest)
-npm run test:integration       # реальная загрузка Minecraft+Fabric+моды+Java и запуск игры (Node, без Electron)
-npm run test:windows-plan      # план загрузки для Windows x64 по реальным метаданным Mojang/Fabric (HEAD каждого файла)
+npm run test:integration       # реальная загрузка Minecraft+NeoForge+моды+Java и запуск игры (Node, без Electron)
+npm run test:windows-plan      # план загрузки для Windows x64 по реальным метаданным Mojang/NeoForge (HEAD каждого файла)
 npm run test:e2e               # E2E собранного Electron-приложения через Playwright (нужен xvfb на Linux)
 ```
 
@@ -17,10 +17,10 @@ npm run test:e2e               # E2E собранного Electron-прилож�
 | Проверка | Результат |
 |---|---|
 | TypeScript (strict) | ✅ без ошибок |
-| Модульные тесты | ✅ 33/33: правила Mojang (вкл. `versionRange` 26.x), слияние Fabric+vanilla, аргументы запуска, Maven-пути, загрузчик с проверкой SHA-1/размера (подмена файла отклоняется, `.part` удаляется), запрет недоверенных хостов и редиректов, пул загрузок, протокол Server List Ping с локальным TCP-сервером, валидация новостей/инстансов/настроек, PKCE, манифест и цикл обновлений (подмена скачанного обновления → отказ установки) |
-| Загрузка из официальных источников | ✅ Minecraft 26.3: манифест → JSON версии (SHA-1) → Java 25 (Mojang `java-runtime-epsilon`, 493 файла) → клиент → 74 библиотеки → ассеты → Fabric 0.20.1 → Simple Voice Chat, Emotecraft, Fabric API, Player Animation Library (SHA-512). ~720 МБ за 32 с; повторная проверка — 3 с |
-| Запуск игры | ⚠️ Частично: Java стартует с корректными аргументами, Fabric загружает 63 мода, Simple Voice Chat инициализирует Opus/RNNoise/Speex/LAME, Emotecraft загружен. Окно игры **не создаётся**, т.к. в контейнере нет GPU: `Couldn't find matching GLX visual` (Xvfb + llvmpipe) и Vulkan без поверхности. На ПК с видеодрайвером этот шаг выполняется системой |
-| План загрузки для Windows x64 | ✅ 81 библиотека (нативы только `natives-windows*`), все URL существуют; Java 25 для `windows-x64` содержит `bin/javaw.exe` |
+| Модульные тесты | ✅ 35/35: правила Mojang (вкл. `versionRange` 26.x), слияние профиля загрузчика с vanilla, версии NeoForge, аргументы запуска, Maven-пути, загрузчик с проверкой SHA-1/размера (подмена файла отклоняется, `.part` удаляется), запрет недоверенных хостов и редиректов, пул загрузок, протокол Server List Ping с локальным TCP-сервером, валидация новостей/инстансов/настроек, PKCE, манифест и цикл обновлений (подмена скачанного обновления → отказ установки) |
+| Загрузка и установка | ✅ Minecraft 1.21.1 + NeoForge 21.1.268: манифест → JSON версии (SHA-1) → Java 21 (Mojang `java-runtime-delta`) → клиент → библиотеки → установщик NeoForge (SHA-1) → 6 клиентских процессоров (маппинги, разделение jar, переименование, бинарные патчи) → ассеты → Simple Voice Chat 2.6.27 и Emotecraft 2.4.12 (SHA-512). С нуля — 47 с, повторная проверка — 2–3 с |
+| Запуск игры | ✅ Игра запускается **до главного меню** (скриншот: `docs/screenshots/game-neoforge-1.21.1.png`): ModLauncher → NeoForge находит `voicechat-neoforge-1.21.1-2.6.27.jar` и `emotecraft-…-neoforge.jar` (+ вложенные bendy-lib, player-animation-lib) → рендер (атласы текстур, шейдеры) на программном OpenGL. Звука в контейнере нет (нет звуковой карты). Ранее проверенная 26.3 не создавала окно без GPU — для 1.21.1 это не проблема |
+| План загрузки для Windows x64 | ✅ NeoForge 21.1.268: 176 библиотек (нативы только `natives-windows*`), все URL существуют; Java 21 для `windows-x64` содержит `bin/javaw.exe` |
 | E2E Electron-приложения | ✅ 17/17: все 6 страниц, отсутствие Node.js в renderer, работа preload-API, статус сервера, «Играть» без аккаунта ведёт на «Аккаунты», статус и совместимость модов, сохранение настроек, смена языка RU/EN, поиск Java, **восстановление намеренно повреждённого файла мода через UI** (6 с), консоль, отсутствие ошибок в консоли renderer |
 | Сборка Windows | ✅ `EchoOfTheVoid-Setup.exe` (NSIS, PE32) и `EchoOfTheVoid-Portable.exe`; `EchoOfTheVoid.exe` — PE32+ x64; проверены: иконка (16–256 px), VersionInfo, внутри установщика — `app-64.7z`, деинсталлятор (валидный PE), плагины UAC/StdUtils |
 

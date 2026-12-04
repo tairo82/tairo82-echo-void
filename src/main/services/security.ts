@@ -21,6 +21,8 @@ export const BASE_ALLOWED_HOSTS: readonly string[] = [
   // Fabric loader (needed for the voice chat & emotes client components)
   'meta.fabricmc.net',
   'maven.fabricmc.net',
+  // NeoForge loader
+  'maven.neoforged.net',
   // Modrinth (source of Simple Voice Chat / Emotecraft)
   'api.modrinth.com',
   'cdn.modrinth.com'

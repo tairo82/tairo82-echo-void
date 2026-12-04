@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Box, Gem } from 'lucide-react';
 import type { NewsItem } from '../../shared/types';
 import { api, useStore } from '../services/store';
+import { loaderLabel } from '../../shared/format';
 import { Wordmark } from '../components/Logo';
 import { PlayPanel } from '../components/PlayPanel';
 import { ServerStatusCard } from '../components/ServerStatusCard';
@@ -13,7 +14,7 @@ export function HomePage({ onConsole }: { onConsole: () => void }) {
   useEffect(() => {
     void api().news.list().then(setNews).catch(() => setNews([]));
   }, []);
-  const loader = activeInstance?.loader.type === 'fabric' ? `Fabric ${activeInstance.loader.version}` : 'Vanilla';
+  const loader = activeInstance ? loaderLabel(activeInstance.loader) : '—';
   return (
     <div className="flex h-full flex-col">
       <section className="flex flex-1 flex-col justify-center pb-6 animate-fade-up">

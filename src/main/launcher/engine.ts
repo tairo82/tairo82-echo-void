@@ -11,6 +11,7 @@ import { currentEnv, type Env } from './rules';
 import { buildArguments, mergeVersions, resolveLibraries, splitArgs, type ResolvedFile, type VersionJson } from './version';
 import { ensureMojangRuntime, probeJava } from './java';
 import { installMods, resolveWithFallback } from './mods';
+import { installNeoForge, latestNeoForge, loadInstaller, type InstallerData } from './neoforge';
 
 const MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const FABRIC_META = 'https://meta.fabricmc.net/v2';
@@ -132,8 +133,26 @@ export class LaunchEngine {
     }
   }
 
-  async resolveVersion(inst: InstanceDefinition, mode: 'quick' | 'full', signal?: AbortSignal): Promise<{ effective: VersionJson; vanilla: VersionJson }> {
+  async resolveVersion(inst: InstanceDefinition, mode: 'quick' | 'full', signal?: AbortSignal): Promise<{ effective: VersionJson; vanilla: VersionJson; neoforge?: InstallerData }> {
     const vanilla = await this.loadVanilla(inst.minecraftVersion, mode, signal);
+    if (inst.loader.type === 'neoforge') {
+      this.emit('version', 0, 1, 0, 0, 'NeoForge');
+      let v = inst.loader.version;
+      if (v === 'latest') {
+        try {
+          v = await latestNeoForge(inst.minecraftVersion);
+        } catch (e) {
+          // Offline: reuse the newest installer already on disk.
+          const dir = join(this.dirs().libraries, 'net', 'neoforged', 'neoforge');
+          const local = existsSync(dir) ? (await fsp.readdir(dir)).filter((x) => x.startsWith(inst.minecraftVersion.split('.').slice(1).join('.') + '.')).sort((a, b) => Number(a.split('.')[2]) - Number(b.split('.')[2])) : [];
+          if (!local.length) throw e;
+          v = local[local.length - 1];
+        }
+      }
+      const neoforge = await loadInstaller(v, this.dirs().libraries, signal);
+      if (neoforge.version.inheritsFrom !== vanilla.id) throw new Error('Профиль NeoForge не соответствует версии Minecraft');
+      return { effective: mergeVersions(neoforge.version, vanilla), vanilla, neoforge };
+    }
     if (inst.loader.type === 'fabric') {
       const fabric = await this.loadFabric(inst.minecraftVersion, inst.loader.version, signal);
       if (fabric.inheritsFrom !== vanilla.id) throw new Error('Профиль Fabric не соответствует версии Minecraft');
@@ -240,7 +259,7 @@ export class LaunchEngine {
     await fsp.mkdir(instanceDir, { recursive: true });
     this.cb.log('info', `Подготовка «${inst.name}»: Minecraft ${inst.minecraftVersion}, режим проверки: ${mode === 'full' ? 'полный' : 'быстрый'}`);
 
-    const { effective, vanilla } = await this.resolveVersion(inst, mode, signal);
+    const { effective, vanilla, neoforge } = await this.resolveVersion(inst, mode, signal);
     const javaPath = await this.ensureJava(effective, mode, signal);
 
     // Client jar
@@ -252,6 +271,33 @@ export class LaunchEngine {
     // Libraries
     const libs = resolveLibraries(effective, this.dirs().libraries, this.env);
     await this.downloadAll('libraries', libs, mode, signal);
+
+    // Mod loader installation (NeoForge patches the client with its processors)
+    if (neoforge) {
+      this.emit('loader', 0, 0, 0, 0, `NeoForge ${neoforge.profile.version}`);
+      await installNeoForge(neoforge, {
+        librariesDir: this.dirs().libraries,
+        versionsDir: this.dirs().versions,
+        vanilla,
+        vanillaJar: clientJar,
+        javaPath,
+        env: this.env,
+        mode,
+        signal,
+        log: (l, t) => this.cb.log(l, t),
+        downloadLibraries: (files) => this.downloadAll('loader', files, mode, signal)
+      });
+    }
+
+    // Loader profiles expect the game jar under their own version id (as the official launcher does).
+    let gameJar = clientJar;
+    if (effective.id !== vanilla.id) {
+      gameJar = join(this.dirs().versions, effective.id, `${effective.id}.jar`);
+      if (!(await isFileValid(gameJar, client.size, client.sha1 ? { algo: 'sha1', value: client.sha1 } : undefined, mode))) {
+        await fsp.mkdir(dirname(gameJar), { recursive: true });
+        await fsp.copyFile(clientJar, gameJar);
+      }
+    }
 
     // Assets
     const assets = await this.ensureAssets(effective, mode, signal);
@@ -283,7 +329,7 @@ export class LaunchEngine {
     const nativesDir = join(this.settings.gameDir, 'natives', effective.id);
     await this.extractNatives(libs, nativesDir);
 
-    const classpath = [...libs.filter((l) => l.classpath).map((l) => l.path), clientJar];
+    const classpath = [...libs.filter((l) => l.classpath).map((l) => l.path), gameJar];
     return { version: effective, javaPath, classpath, nativesDir, instanceDir, assetsRoot: assets.root, assetsIndexName: assets.name, loggingArg };
   }
 

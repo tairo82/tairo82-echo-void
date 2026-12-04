@@ -68,7 +68,7 @@ export function validateInstances(raw: unknown): InstanceDefinition[] {
     const lo = o.loader as Record<string, unknown> | undefined;
     let loader: InstanceDefinition['loader'];
     if (lo?.type === 'vanilla') loader = { type: 'vanilla' };
-    else if (lo?.type === 'fabric' && typeof lo.version === 'string' && VERSION_RE.test(lo.version)) loader = { type: 'fabric', version: lo.version };
+    else if ((lo?.type === 'fabric' || lo?.type === 'neoforge') && typeof lo.version === 'string' && VERSION_RE.test(lo.version)) loader = { type: lo.type, version: lo.version };
     else throw fail('loader');
     const srv = o.server as Record<string, unknown> | undefined;
     const host = str(srv?.host, 253) ?? '';

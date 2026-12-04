@@ -37,12 +37,13 @@ if (runSeconds <= 0) process.exit(0);
 
 const cmd = engine.buildCommand(prepared, inst, { username: 'EngineTest', uuid: '00000000000000000000000000000000', accessToken: '0', xuid: '0', userType: 'msa' }, '1.0.0');
 const proc = engine.spawn(cmd, prepared.instanceDir);
-const markers = { fabric: false, mods: false, render: false, sound: false };
+const markers = { loader: false, mods: false, render: false, sound: false };
 const check = (line: string) => {
-  if (/Loading \d+ mods/.test(line)) markers.fabric = true;
+  if (/Loading \d+ mods|Found mod file|ModLauncher running/.test(line)) markers.loader = true;
   if (/voicechat|emotecraft|Emotecraft/i.test(line)) markers.mods = true;
   if (/Backend library: LWJGL|OpenGL|Created: .*atlas/i.test(line)) markers.render = true;
   if (/Sound engine started|OpenAL initialized/i.test(line)) markers.sound = true;
+  if (/TextureAtlas\]: Created/.test(line)) markers.render = true;
 };
 proc.stdout!.on('data', (b) => b.toString().split('\n').forEach((l: string) => { if (l.trim()) { console.log('[game]', l); check(l); } }));
 proc.stderr!.on('data', (b) => b.toString().split('\n').forEach((l: string) => { if (l.trim()) { console.log('[game:err]', l); check(l); } }));

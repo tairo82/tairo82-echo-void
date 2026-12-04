@@ -1,23 +1,23 @@
 {
-  "latest": "1.0.0",
+  "latest": "1.1.0",
   "versions": [
     {
-      "version": "1.0.0",
-      "date": "2026-12-04T18:26:24.552Z",
+      "version": "1.1.0",
+      "date": "2026-12-04T20:57:55.297Z",
       "notes": [
-        "Первый релиз лаунчера Эхо Пустоты",
-        "Голосовой чат и эмоции"
+        "Minecraft 1.21.1 + NeoForge 21.1.268",
+        "Simple Voice Chat и Emotecraft для NeoForge"
       ],
       "files": {
         "setup": {
-          "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/EchoOfTheVoid-Setup.exe",
-          "sha256": "f0530e61096783006d4f82c6adbfe9ee77daed90d4ca343003dbfd5ffb1b865c",
-          "size": 114297505
+          "url": "https://github.com/tairo82/tairo82-echo-void/releases/download/v1.1.0/EchoOfTheVoid-Setup.exe",
+          "sha256": "7235dee858011ad50b3e18d6949cc8b15280868ced9a7da7e9ee450d91e795f0",
+          "size": 114299968
         },
         "portable": {
-          "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/EchoOfTheVoid-Portable.exe",
-          "sha256": "eda0458b7140f80afd6b975db2c75fddc1a6a5d233c0a72c51b052f4ec614e92",
-          "size": 103592189
+          "url": "https://github.com/tairo82/tairo82-echo-void/releases/download/v1.1.0/EchoOfTheVoid-Portable.exe",
+          "sha256": "075be9365c4b779b0cebaa0429765842b21607b9b81361aed65fed067132e3cf",
+          "size": 103594057
         }
       }
     }

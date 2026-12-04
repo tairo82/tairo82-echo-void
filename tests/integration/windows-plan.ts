@@ -1,21 +1,25 @@
 // Verifies the Windows download plan against the real official metadata, from any OS:
 // every library/runtime file the launcher would fetch on Windows x64 must exist (HTTP HEAD).
 import { readFileSync } from 'node:fs';
-import { resolveLibraries, mergeVersions, type VersionJson } from '../../src/main/launcher/version';
+import { resolve } from 'node:path';
+import { resolveLibraries } from '../../src/main/launcher/version';
+import { LaunchEngine } from '../../src/main/launcher/engine';
 import { fetchJson, request } from '../../src/main/services/http';
 import { validateInstances } from '../../src/main/services/content';
 
 const inst = validateInstances(JSON.parse(readFileSync('config/instances.json', 'utf8')))[0];
 const win = { os: 'windows' as const, arch: 'x64', osVersion: '10.0.22631', features: {} };
-const manifest = await fetchJson<{ versions: Array<{ id: string; url: string }> }>('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
-const vanilla = await fetchJson<VersionJson>(manifest.versions.find((v) => v.id === inst.minecraftVersion)!.url);
-const loader = inst.loader.type === 'fabric' ? inst.loader.version : '';
-const fabric = await fetchJson<VersionJson>(`https://meta.fabricmc.net/v2/versions/loader/${inst.minecraftVersion}/${loader}/profile/json`);
-const libs = resolveLibraries(mergeVersions(fabric, vanilla), 'C:\\libs', win);
+const engine = new LaunchEngine(
+  { gameDir: resolve('.test-tmp/plan'), javaPath: 'auto', minRamMb: 1024, maxRamMb: 2048, jvmArgs: '', resolutionWidth: 1, resolutionHeight: 1, fullscreen: false, autoConnect: false },
+  { progress: () => {}, log: () => {} },
+  win
+);
+const { effective, vanilla, neoforge } = await engine.resolveVersion(inst, 'quick');
+const libs = resolveLibraries(effective, 'C:\\libs', win);
+if (neoforge) libs.push(...resolveLibraries({ ...neoforge.version, libraries: neoforge.profile.libraries }, 'C:\\libs', win));
 const winNatives = libs.filter((l) => /natives-windows/.test(l.url));
-const otherNatives = libs.filter((l) => /natives-(linux|macos)/.test(l.url));
-console.log(winNatives.map((l) => l.url.split('/').pop()).join(' '));
-console.log(`windows libraries: ${libs.length}, windows natives: ${winNatives.length}, foreign natives: ${otherNatives.length}`);
+const otherNatives = libs.filter((l) => /natives-(linux|macos|osx)/.test(l.url));
+console.log(`${effective.id}: windows libraries ${libs.length}, windows natives ${winNatives.length}, foreign natives ${otherNatives.length}`);
 if (otherNatives.length) throw new Error('foreign natives selected for Windows');
 let missing = 0;
 for (let i = 0; i < libs.length; i += 10) {
