@@ -2,6 +2,21 @@
 
 Сайт — это обычное Node.js-приложение (Next.js `next start`) с PostgreSQL. Ниже рекомендуемый вариант для VPS. Подойдёт и любой PaaS, где есть постоянный диск для загрузок.
 
+## Быстрый вариант: Railway
+
+В репозитории уже есть `railway.json`: Railway сам выполнит миграции, начальное заполнение и запуск (`npm run start:railway`).
+
+1. Зайдите на railway.com через GitHub. Выберите **New Project → Deploy from GitHub repo** и укажите этот репозиторий.
+2. В настройках сервиса укажите ветку **Settings → Source → Branch**: `website`.
+3. Добавьте базу: **+ Create → Database → PostgreSQL**.
+4. В **Variables** сервиса сайта задайте:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `AUTH_SECRET` — 48 или больше случайных символов
+   - `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` — вход владельца в админку
+5. Включите публичный адрес: **Settings → Networking → Generate Domain**. Пока `APP_URL` не задан, сайт сам берёт адрес из `RAILWAY_PUBLIC_DOMAIN`.
+6. Подключите Volume с путём `/data` и задайте `UPLOAD_DIR=/data/uploads`. Без этого загруженные картинки пропадают после каждого деплоя.
+7. После первого входа в админку удалите `SEED_OWNER_PASSWORD`.
+
 ## 1. Сервер
 
 - Ubuntu 22.04 или новее, Node.js 22, PostgreSQL 16, nginx (или Caddy), systemd.

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { resolveAppUrl } from "./app-url";
 
 export const SITE_NAME = "Эхо Пустоты";
 export const SITE_DESCRIPTION =
   "Официальный сайт Minecraft-проекта «Эхо Пустоты»: сюжетное выживание, приключения и мистика. Сезоны, лор, новости, профили игроков.";
 
 export function siteUrl() {
-  return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  return resolveAppUrl();
 }
 
 /** Метаданные страницы с Open Graph и каноническим адресом. */

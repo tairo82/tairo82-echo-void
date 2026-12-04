@@ -1,9 +1,12 @@
 import "server-only";
+import { resolveAppUrl } from "./app-url";
+
+export { resolveAppUrl };
 
 /** Безопасный доступ к серверным переменным окружения. Никогда не импортируйте в клиентский код. */
 export const env = {
   get appUrl() {
-    return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    return resolveAppUrl();
   },
   get isProduction() {
     return process.env.NODE_ENV === "production";
