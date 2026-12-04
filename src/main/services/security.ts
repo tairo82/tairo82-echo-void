@@ -18,7 +18,9 @@ export const BASE_ALLOWED_HOSTS: readonly string[] = [
   'user.auth.xboxlive.com',
   'xsts.auth.xboxlive.com',
   'api.minecraftservices.com',
-  // Fabric loader (needed for the voice chat & emotes client components)
+  // NeoForge loader (official maven: installer + libraries)
+  'maven.neoforged.net',
+  // Fabric loader (supported for other instances)
   'meta.fabricmc.net',
   'maven.fabricmc.net',
   // Modrinth (source of Simple Voice Chat / Emotecraft)

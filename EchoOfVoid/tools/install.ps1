@@ -7,7 +7,7 @@ Write-Title 'Эхо Пустоты — установка сервера'
 Write-ActionLog 'INSTALL: запуск установки'
 
 # 1. Операционная система
-Write-Info 'Шаг 1/8. Проверка операционной системы'
+Write-Info 'Шаг 1/9. Проверка операционной системы'
 $os = $null
 try { $os = Get-CimInstance Win32_OperatingSystem } catch { }
 if ($os) { Write-Ok "$($os.Caption) (сборка $($os.BuildNumber)), $($os.OSArchitecture)" }
@@ -18,7 +18,7 @@ if (-not [Environment]::Is64BitOperatingSystem) {
 if ([Environment]::OSVersion.Version.Major -lt 10) { Write-Warn 'Рекомендуется Windows 10 или 11.' }
 
 # 2. Характеристики ПК и RAM
-Write-Info 'Шаг 2/8. Характеристики ПК'
+Write-Info 'Шаг 2/9. Характеристики ПК'
 & "$PSScriptRoot\check-pc.ps1" -NoJava
 $total = Get-TotalRamGB
 $rec = Get-RamRecommendation $total
@@ -35,7 +35,7 @@ if ($s['RAM_MAX'] -ne $rec.Max -or $s['RAM_MIN'] -ne $rec.Min) {
 }
 
 # 3-4. Java 21 x64
-Write-Info 'Шаг 3/8. Проверка Java 21 (x64)'
+Write-Info 'Шаг 3/9. Проверка Java 21 (x64)'
 $java = Find-Java
 if (-not $java) {
     Write-Warn 'Java 21 x64 не найдена.'
@@ -62,21 +62,21 @@ if (-not $java) {
 Set-Setting 'JAVA_EXE' $java.Path
 
 # 5. Версия NeoForge
-Write-Info 'Шаг 4/8. Выбор версии NeoForge для Minecraft 1.21.1'
+Write-Info 'Шаг 4/9. Выбор версии NeoForge для Minecraft 1.21.1'
 $s = Get-Settings
 if (-not $Version) { $Version = $s['NEOFORGE_VERSION'] }
 if ($Version -notmatch '^21\.1\.\d+$') { Write-Err "Версия $Version не относится к Minecraft 1.21.1 (нужна 21.1.x)."; exit 1 }
 Write-Ok "NeoForge $Version (Minecraft 1.21.1)"
 
 # 6. Структура папок
-Write-Info 'Шаг 5/8. Структура папок'
+Write-Info 'Шаг 5/9. Структура папок'
 foreach ($d in @('server', 'server\mods', 'server\config', 'server\defaultconfigs', 'server\logs', 'server\backups', 'backups', 'tools\downloads')) {
     $p = Join-Path $Root $d
     if (-not (Test-Path $p)) { New-Item -ItemType Directory -Path $p -Force | Out-Null; Write-Ok "создана папка $d" }
 }
 
 # 7. Загрузка и установка NeoForge
-Write-Info 'Шаг 6/8. Загрузка официального установщика NeoForge (maven.neoforged.net)'
+Write-Info 'Шаг 6/9. Загрузка официального установщика NeoForge (maven.neoforged.net)'
 if (Test-Path (Get-NeoForgeArgsFile $Version)) {
     Write-Ok "NeoForge $Version уже установлен в server\libraries — пропускаю установку."
 } else {
@@ -86,12 +86,17 @@ if (Test-Path (Get-NeoForgeArgsFile $Version)) {
 }
 Set-Setting 'NEOFORGE_VERSION' $Version
 
+# Моды сервера (те же версии, что ставит лаунчер игрокам)
+Write-Info 'Шаг 7/9. Моды сервера: Simple Voice Chat и Emotecraft (Modrinth, проверка SHA-512)'
+& "$PSScriptRoot\server-mods.ps1"
+if ($LASTEXITCODE -ne 0) { Write-Warn 'Моды не установлены — повторите позже: scripts\MODS.bat. Без них игроки из лаунчера не подключатся.' }
+
 # 8. RCON (нужен для корректной остановки и бэкапов)
-Write-Info 'Шаг 7/8. Настройка RCON (только для скриптов управления)'
+Write-Info 'Шаг 8/9. Настройка RCON (только для скриптов управления)'
 Initialize-Rcon
 
 # 9. EULA
-Write-Info 'Шаг 8/8. Лицензионное соглашение Minecraft (EULA)'
+Write-Info 'Шаг 9/9. Лицензионное соглашение Minecraft (EULA)'
 & "$PSScriptRoot\eula.ps1"
 
 Write-Title 'Установка завершена'

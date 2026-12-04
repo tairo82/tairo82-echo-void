@@ -65,7 +65,9 @@ describe('remote content validation', () => {
   it('bundled config is valid', () => {
     const list = validateInstances(JSON.parse(readFileSync('config/instances.json', 'utf8')));
     expect(list[0].id).toBe('echo-of-the-void');
-    expect(list[0].mods.map((m) => m.role)).toEqual(['voice', 'emotes', 'library']);
+    expect(list[0].minecraftVersion).toBe('1.21.1');
+    expect(list[0].loader).toEqual({ type: 'neoforge', version: '21.1.268' });
+    expect(list[0].mods.map((m) => m.role)).toEqual(['voice', 'emotes']);
   });
   it('instances: rejects malicious values', () => {
     const base = { id: 'x', minecraftVersion: '26.3', loader: { type: 'fabric', version: '0.20.1' }, server: { host: 'play.example.org', port: 25565 } };
@@ -74,6 +76,14 @@ describe('remote content validation', () => {
     expect(() => validateInstances({ instances: [{ ...base, server: { host: 'ok.org', port: 70000 } }] })).toThrow();
     expect(() => validateInstances({ instances: [{ ...base, loader: { type: 'forge' } }] })).toThrow();
     expect(() => validateInstances({ instances: [{ ...base, mods: [{ project: 'x/../y', role: 'voice' }] }] })).toThrow();
+  });
+  it('instances: NeoForge build must belong to the Minecraft version', () => {
+    const base = { id: 'x', minecraftVersion: '1.21.1', server: { host: '', port: 25565 } };
+    expect(validateInstances({ instances: [{ ...base, loader: { type: 'neoforge', version: '21.1.268' } }] })[0].loader).toEqual({ type: 'neoforge', version: '21.1.268' });
+    expect(validateInstances({ instances: [{ ...base, loader: { type: 'neoforge', version: 'latest' } }] })[0].loader.type).toBe('neoforge');
+    expect(() => validateInstances({ instances: [{ ...base, loader: { type: 'neoforge', version: '21.4.10' } }] })).toThrow();
+    expect(() => validateInstances({ instances: [{ ...base, loader: { type: 'neoforge', version: '21.1.268;calc' } }] })).toThrow();
+    expect(() => validateInstances({ instances: [{ ...base, minecraftVersion: '26.3', loader: { type: 'neoforge', version: 'latest' } }] })).toThrow();
   });
 });
 
@@ -84,5 +94,17 @@ describe('game log parser', () => {
     expect(p.push(xml.slice(0, 50))).toEqual([]);
     expect(p.push(xml.slice(50))).toEqual([{ level: 'error', text: '[Minecraft] Failed to create backend OpenGL' }]);
     expect(p.push('plain java line\n')).toEqual([{ level: 'info', text: 'plain java line' }]);
+  });
+});
+
+describe('launcher ↔ server consistency', () => {
+  it('launcher instance matches the EchoOfVoid server kit (Minecraft, NeoForge, pinned mods)', () => {
+    const inst = validateInstances(JSON.parse(readFileSync('config/instances.json', 'utf8')))[0];
+    const server = JSON.parse(readFileSync('EchoOfVoid/tools/server-mods.json', 'utf8')) as { minecraft: string; loader: string; mods: Array<{ project: string; version: string }> };
+    const settings = readFileSync('EchoOfVoid/scripts/settings.ini', 'utf8');
+    expect(inst.minecraftVersion).toBe(server.minecraft);
+    expect(inst.loader.type).toBe(server.loader);
+    expect(inst.loader.type === 'neoforge' && inst.loader.version).toBe(/NEOFORGE_VERSION=(\S+)/.exec(settings)?.[1]);
+    expect(inst.mods.map((m) => [m.project, m.version])).toEqual(server.mods.map((m) => [m.project, m.version]));
   });
 });

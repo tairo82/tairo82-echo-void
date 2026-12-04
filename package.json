@@ -20,7 +20,7 @@
     "dist:win": "npm run build && node scripts/build-win.mjs",
     "update-manifest": "node scripts/make-update-manifest.mjs",
     "test:e2e": "npm run build && xvfb-run -a node tests/e2e/ui-smoke.mjs",
-    "test:windows-plan": "esbuild tests/integration/windows-plan.ts --bundle --platform=node --format=esm --outfile=.test-tmp/windows-plan.mjs --log-level=warning && node .test-tmp/windows-plan.mjs"
+    "test:windows-plan": "esbuild tests/integration/windows-plan.ts --bundle --platform=node --format=esm --outfile=.test-tmp/windows-plan.mjs --log-level=warning \"--banner:js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" && node .test-tmp/windows-plan.mjs"
   },
   "dependencies": {},
   "devDependencies": {

@@ -3,6 +3,7 @@
 import type { InstanceDefinition, ModSpec, NewsItem } from '../../shared/types';
 import { fetchJson } from './http';
 import { isSafeExternalUrl, sanitizeImageUrl } from './security';
+import { assertNeoForgeMatches, isValidNeoForgeVersion, neoForgePrefix } from '../launcher/neoforge';
 
 const str = (v: unknown, max: number): string | null => (typeof v === 'string' ? v.trim().slice(0, max) : null);
 
@@ -69,6 +70,15 @@ export function validateInstances(raw: unknown): InstanceDefinition[] {
     let loader: InstanceDefinition['loader'];
     if (lo?.type === 'vanilla') loader = { type: 'vanilla' };
     else if (lo?.type === 'fabric' && typeof lo.version === 'string' && VERSION_RE.test(lo.version)) loader = { type: 'fabric', version: lo.version };
+    else if (lo?.type === 'neoforge' && typeof lo.version === 'string' && (lo.version === 'latest' || isValidNeoForgeVersion(lo.version))) {
+      try {
+        if (lo.version !== 'latest') assertNeoForgeMatches(lo.version, mc);
+        else neoForgePrefix(mc);
+      } catch {
+        throw fail('loader');
+      }
+      loader = { type: 'neoforge', version: lo.version };
+    }
     else throw fail('loader');
     const srv = o.server as Record<string, unknown> | undefined;
     const host = str(srv?.host, 253) ?? '';

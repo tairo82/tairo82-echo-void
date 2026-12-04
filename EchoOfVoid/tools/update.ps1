@@ -35,6 +35,7 @@ Write-Host '  [2] Установить новую сборку NeoForge (с ре
 Write-Host '  [3] Подготовить обновление модов (снимок модов и конфигов)'
 Write-Host '  [4] Список установленных модов'
 Write-Host '  [5] Откатить NeoForge на ранее установленную сборку'
+Write-Host '  [6] Установить/обновить моды сервера по tools\server-mods.json (как в лаунчере)'
 $choice = Read-Host 'Выбор (Enter — выход)'
 
 switch ($choice) {
@@ -90,6 +91,13 @@ switch ($choice) {
         Set-Setting 'NEOFORGE_VERSION' $v
         Write-ActionLog "UPDATE: откат NeoForge $current -> $v"
         Write-Ok "Сервер будет запускаться на NeoForge $v."
+    }
+    '6' {
+        Assert-ServerStopped 'обновление модов'
+        $snap = New-UpdateSnapshot 'mods-sync'
+        Write-Ok "Снимок модов и конфигов: $snap"
+        & "$PSScriptRoot\server-mods.ps1"
+        exit $LASTEXITCODE
     }
     default { Write-Info 'Выход.' }
 }

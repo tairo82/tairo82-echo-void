@@ -1,4 +1,4 @@
-// Integration test: real download of Minecraft + Fabric + client components + Java from
+// Integration test: real download of Minecraft + mod loader (NeoForge/Fabric) + client components + Java from
 // official sources, followed by a real game start. Used by scripts/integration-test.mjs.
 // NOTE: launches with a dummy (offline) session token, only to verify the engine — the
 // launcher UI itself never launches without a real Microsoft/Minecraft session.
@@ -12,12 +12,15 @@ const gameDir = resolve(process.argv[2] ?? '.test-tmp/game');
 const mode = (process.argv[3] as 'quick' | 'full') ?? 'quick';
 const runSeconds = Number(process.argv[4] ?? 90);
 const inst = validateInstances(JSON.parse(readFileSync('config/instances.json', 'utf8')))[0];
-inst.server.host = '';
+// Optional 4th argument: server host[:port] to auto-connect to (quick play).
+const [joinHost, joinPort] = (process.argv[5] ?? '').split(':');
+inst.server.host = joinHost ?? '';
+if (joinPort) inst.server.port = Number(joinPort);
 
 let lastStage = '';
 const t0 = Date.now();
 const engine = new LaunchEngine(
-  { gameDir, javaPath: 'auto', minRamMb: 1024, maxRamMb: 3072, jvmArgs: '', resolutionWidth: 1280, resolutionHeight: 720, fullscreen: false, autoConnect: false },
+  { gameDir, javaPath: 'auto', minRamMb: 1024, maxRamMb: 3072, jvmArgs: '', resolutionWidth: 1280, resolutionHeight: 720, fullscreen: false, autoConnect: Boolean(joinHost) },
   {
     progress: (p) => {
       if (p.stage !== lastStage) {
@@ -37,12 +40,13 @@ if (runSeconds <= 0) process.exit(0);
 
 const cmd = engine.buildCommand(prepared, inst, { username: 'EngineTest', uuid: '00000000000000000000000000000000', accessToken: '0', xuid: '0', userType: 'msa' }, '1.0.0');
 const proc = engine.spawn(cmd, prepared.instanceDir);
-const markers = { fabric: false, mods: false, render: false, sound: false };
+const markers = { loader: false, mods: false, render: false, sound: false, joined: false };
 const check = (line: string) => {
-  if (/Loading \d+ mods/.test(line)) markers.fabric = true;
+  if (/Loading \d+ mods|Launching target 'forgeclient'|ModLauncher running/.test(line)) markers.loader = true;
   if (/voicechat|emotecraft|Emotecraft/i.test(line)) markers.mods = true;
   if (/Backend library: LWJGL|OpenGL|Created: .*atlas/i.test(line)) markers.render = true;
   if (/Sound engine started|OpenAL initialized/i.test(line)) markers.sound = true;
+  if (/Connecting to |joined the game|Loaded \d+ advancements|voicechat.*(Connected|Sending secret request)/i.test(line)) markers.joined = true;
 };
 proc.stdout!.on('data', (b) => b.toString().split('\n').forEach((l: string) => { if (l.trim()) { console.log('[game]', l); check(l); } }));
 proc.stderr!.on('data', (b) => b.toString().split('\n').forEach((l: string) => { if (l.trim()) { console.log('[game:err]', l); check(l); } }));

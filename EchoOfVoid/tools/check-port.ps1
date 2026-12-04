@@ -28,6 +28,7 @@ try {
     foreach ($ip in $ips) { Write-Host ("  Из локальной сети:     {0}:{1}   ({2})" -f $ip.IPAddress, $port, $ip.InterfaceAlias) }
 } catch { Write-Host '  (не удалось получить локальные адреса — выполните ipconfig)' }
 Write-Host '  Через интернет:        только после проброса порта или VPN — см. README, раздел «Доступ для друзей».'
+Write-Host '  Голосовой чат:         UDP 24454 (тот же адрес; для интернета — проброс/VPN, как и для 25565).'
 
 Write-Host ''
 Write-Host 'Брандмауэр Windows (только просмотр):' -ForegroundColor White

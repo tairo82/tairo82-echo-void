@@ -1,0 +1,9 @@
+{
+  "comment": "Моды сервера. Версии ДОЛЖНЫ совпадать с config/instances.json лаунчера (иначе игроки не подключатся).",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
+  "mods": [
+    { "project": "simple-voice-chat", "version": "neoforge-1.21.1-2.6.27", "note": "Голосовой чат. Использует UDP-порт 24454." },
+    { "project": "emotecraft", "version": "2.4.12+1.21.1-forge", "note": "Эмоции игроков." }
+  ]
+}

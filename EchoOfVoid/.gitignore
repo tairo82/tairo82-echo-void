@@ -21,3 +21,5 @@ server/config/
 backups/*
 !backups/README.txt
 tools/downloads/
+server/mods/.echo-managed.json
+server/backups/mods-replaced-*/

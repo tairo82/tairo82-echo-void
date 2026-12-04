@@ -48,12 +48,19 @@ export interface InstanceDefinition {
   name: string;
   description: string;
   minecraftVersion: string;
-  loader: { type: 'vanilla' } | { type: 'fabric'; version: string };
+  loader: { type: 'vanilla' } | { type: 'fabric'; version: string } | { type: 'neoforge'; version: string };
   server: { host: string; port: number };
   mods: ModSpec[];
   /** Release channels accepted for 'latest' mod resolution */
   modChannels: Array<'release' | 'beta' | 'alpha'>;
   accent?: string;
+}
+
+/** Human-readable loader label, e.g. "NeoForge 21.1.268". */
+export function loaderLabel(loader: InstanceDefinition['loader']): string {
+  if (loader.type === 'fabric') return `Fabric ${loader.version}`;
+  if (loader.type === 'neoforge') return `NeoForge ${loader.version}`;
+  return 'Vanilla';
 }
 
 export interface ModStatus {
@@ -109,6 +116,7 @@ export type LaunchStage =
   | 'version'
   | 'java'
   | 'client'
+  | 'loader'
   | 'libraries'
   | 'assets'
   | 'mods'

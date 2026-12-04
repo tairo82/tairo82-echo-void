@@ -25,14 +25,13 @@
       "id": "echo-of-the-void",
       "name": "Эхо Пустоты",
       "description": "…",
-      "minecraftVersion": "26.3",
-      "loader": { "type": "fabric", "version": "0.20.1" },
+      "minecraftVersion": "1.21.1",
+      "loader": { "type": "neoforge", "version": "21.1.268" },
       "server": { "host": "play.your-domain.ru", "port": 25565 },
       "modChannels": ["release", "beta"],
       "mods": [
-        { "project": "simple-voice-chat", "role": "voice",   "version": "latest", "required": true },
-        { "project": "emotecraft",        "role": "emotes",  "version": "latest", "required": true },
-        { "project": "fabric-api",        "role": "library", "version": "latest", "required": true }
+        { "project": "simple-voice-chat", "role": "voice",  "version": "neoforge-1.21.1-2.6.27", "required": true },
+        { "project": "emotecraft",        "role": "emotes", "version": "2.4.12+1.21.1-forge",    "required": true }
       ]
     }
   ]
@@ -42,12 +41,23 @@
 - `server.host` поддерживает SRV-записи (`_minecraft._tcp.<host>`), если порт 25565.
 - Статус и онлайн берутся по стандартному протоколу Server List Ping — отдельный API не нужен.
 - При включённой настройке «Сразу подключаться к серверу» игра стартует сразу в мультиплеер (Quick Play).
-- `minecraftVersion` — версия из официального манифеста Mojang. При смене версии проверьте, что
-  моды и Fabric её поддерживают (Fabric Meta / Modrinth), иначе лаунчер сообщит о несовместимости.
+- `minecraftVersion` — версия из официального манифеста Mojang. **Должна совпадать с сервером** (сейчас 1.21.1,
+  см. `EchoOfVoid/`). При смене версии проверьте, что моды и загрузчик её поддерживают, иначе лаунчер сообщит о несовместимости.
 - `mods[].version`: `latest` — свежая совместимая версия из разрешённых каналов `modChannels`;
   либо точный ID/номер версии Modrinth для фиксации (рекомендуется, чтобы совпасть с плагином на сервере).
   Обязательные зависимости (например, Player Animation Library для Emotecraft) подтягиваются автоматически.
-- `loader.version` — конкретная версия Fabric Loader или `latest` (последняя стабильная).
+- `loader`:
+  - `{ "type": "neoforge", "version": "21.1.268" }` — используется сервером «Эхо Пустоты». Лаунчер скачивает
+    **официальный** установщик с `maven.neoforged.net`, сверяет SHA-256 и запускает его (`--install-client`)
+    с Java от Mojang; затем профиль NeoForge объединяется с vanilla. Версия обязана принадлежать
+    `minecraftVersion` (1.21.1 → 21.1.x), иначе конфигурация отклоняется. `latest` — новейшая стабильная 21.1.x
+    (не рекомендуется: клиент и сервер должны быть на одной сборке).
+  - `{ "type": "fabric", "version": "0.20.1" | "latest" }` — для других инстансов.
+  - `{ "type": "vanilla" }`.
+- **Версии модов закрепляйте** и держите одинаковыми в `config/instances.json` и `EchoOfVoid/tools/server-mods.json`:
+  NeoForge отклоняет подключение при расхождении наборов модов.
+- При самом первом запуске игры Minecraft 1.21.1 показывает экран «Специальные возможности»; автоподключение
+  к серверу произойдёт после нажатия «Продолжить» (один раз).
 
 ### Удалённая конфигурация инстансов
 

@@ -11,6 +11,15 @@ import { currentEnv, type Env } from './rules';
 import { buildArguments, mergeVersions, resolveLibraries, splitArgs, type ResolvedFile, type VersionJson } from './version';
 import { ensureMojangRuntime, probeJava } from './java';
 import { installMods, resolveWithFallback } from './mods';
+import {
+  assertNeoForgeMatches,
+  fetchNeoForgeVersions,
+  neoForgePrefix,
+  neoForgeProcessorOutputs,
+  neoForgeVersionId,
+  pickLatestNeoForge,
+  runNeoForgeInstaller
+} from './neoforge';
 
 const MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const FABRIC_META = 'https://meta.fabricmc.net/v2';
@@ -132,12 +141,69 @@ export class LaunchEngine {
     }
   }
 
-  async resolveVersion(inst: InstanceDefinition, mode: 'quick' | 'full', signal?: AbortSignal): Promise<{ effective: VersionJson; vanilla: VersionJson }> {
+  /** Locally installed NeoForge builds for this Minecraft version (newest last). */
+  private async installedNeoForge(mc: string): Promise<string[]> {
+    const prefix = `neoforge-${neoForgePrefix(mc)}`;
+    try {
+      const names = (await fsp.readdir(this.dirs().versions)).filter((n) => n.startsWith(prefix) && existsSync(join(this.dirs().versions, n, `${n}.json`)));
+      const found = pickLatestNeoForge(names.map((n) => n.slice('neoforge-'.length)), mc);
+      return found ? [found] : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Runs the official NeoForge installer when needed and returns its version JSON. */
+  private async loadNeoForge(mc: string, requested: string, javaPath: string, mode: 'quick' | 'full', signal?: AbortSignal): Promise<VersionJson> {
+    let version = requested;
+    if (version === 'latest') {
+      try {
+        const latest = pickLatestNeoForge(await fetchNeoForgeVersions(signal), mc);
+        if (!latest) throw new Error(`Для Minecraft ${mc} нет стабильной сборки NeoForge`);
+        version = latest;
+      } catch (e) {
+        const local = await this.installedNeoForge(mc);
+        if (!local.length) throw e;
+        version = local[0];
+        this.cb.log('warn', `Нет связи с maven.neoforged.net, используется установленный NeoForge ${version}`);
+      }
+    }
+    assertNeoForgeMatches(version, mc);
+    const id = neoForgeVersionId(version);
+    const jsonPath = join(this.dirs().versions, id, `${id}.json`);
+    const readJson = async () => JSON.parse(await fsp.readFile(jsonPath, 'utf8')) as VersionJson;
+    const complete = async () => existsSync(jsonPath) && neoForgeProcessorOutputs(await readJson(), this.dirs().libraries).every((f) => existsSync(f));
+
+    if (mode === 'quick' && (await complete())) return readJson();
+    this.emit('loader', 0, 0, 0, 0, `NeoForge ${version}`);
+    try {
+      await runNeoForgeInstaller({ gameDir: this.settings.gameDir, version, javaPath, signal, log: (l, t) => this.cb.log(l, t) });
+    } catch (e) {
+      if (signal?.aborted || !(await complete())) throw e;
+      this.cb.log('warn', `Не удалось переустановить NeoForge (${(e as Error).message}), используется установленная копия`);
+    }
+    if (!(await complete())) throw new Error(`Установщик NeoForge ${version} не создал необходимые файлы`);
+    return readJson();
+  }
+
+  async resolveVersion(
+    inst: InstanceDefinition,
+    mode: 'quick' | 'full',
+    signal?: AbortSignal,
+    javaFor?: (vanilla: VersionJson) => Promise<string>
+  ): Promise<{ effective: VersionJson; vanilla: VersionJson }> {
     const vanilla = await this.loadVanilla(inst.minecraftVersion, mode, signal);
     if (inst.loader.type === 'fabric') {
       const fabric = await this.loadFabric(inst.minecraftVersion, inst.loader.version, signal);
       if (fabric.inheritsFrom !== vanilla.id) throw new Error('Профиль Fabric не соответствует версии Minecraft');
       return { effective: mergeVersions(fabric, vanilla), vanilla };
+    }
+    if (inst.loader.type === 'neoforge') {
+      if (!javaFor) throw new Error('Для установки NeoForge нужна Java');
+      const javaPath = await javaFor(vanilla);
+      const neo = await this.loadNeoForge(inst.minecraftVersion, inst.loader.version, javaPath, mode, signal);
+      if (neo.inheritsFrom !== vanilla.id) throw new Error('Профиль NeoForge не соответствует версии Minecraft');
+      return { effective: mergeVersions(neo, vanilla), vanilla };
     }
     return { effective: vanilla, vanilla };
   }
@@ -240,14 +306,24 @@ export class LaunchEngine {
     await fsp.mkdir(instanceDir, { recursive: true });
     this.cb.log('info', `Подготовка «${inst.name}»: Minecraft ${inst.minecraftVersion}, режим проверки: ${mode === 'full' ? 'полный' : 'быстрый'}`);
 
-    const { effective, vanilla } = await this.resolveVersion(inst, mode, signal);
-    const javaPath = await this.ensureJava(effective, mode, signal);
+    // Java is prepared from the vanilla profile first: the NeoForge installer needs it.
+    let javaPath = '';
+    const { effective, vanilla } = await this.resolveVersion(inst, mode, signal, async (v) => (javaPath = await this.ensureJava(v, mode, signal)));
+    if (!javaPath) javaPath = await this.ensureJava(effective, mode, signal);
 
     // Client jar
     const client = vanilla.downloads?.client;
     if (!client) throw new Error('В описании версии нет клиента');
-    const clientJar = join(this.dirs().versions, vanilla.id, `${vanilla.id}.jar`);
-    await this.downloadAll('client', [{ url: client.url, path: clientJar, size: client.size, hash: client.sha1 ? { algo: 'sha1', value: client.sha1 } : undefined, classpath: true }], mode === 'quick' ? 'full' : mode, signal);
+    const vanillaJar = join(this.dirs().versions, vanilla.id, `${vanilla.id}.jar`);
+    await this.downloadAll('client', [{ url: client.url, path: vanillaJar, size: client.size, hash: client.sha1 ? { algo: 'sha1', value: client.sha1 } : undefined, classpath: true }], mode === 'quick' ? 'full' : mode, signal);
+    let clientJar = vanillaJar;
+    if (inst.loader.type === 'neoforge') {
+      // Like the official launcher: the game jar is named after the NeoForge version, so FML's
+      // -DignoreList=${version_name}.jar keeps the unpatched vanilla classes off the module path.
+      clientJar = join(this.dirs().versions, effective.id, `${effective.id}.jar`);
+      const same = existsSync(clientJar) && (await fsp.stat(clientJar)).size === client.size && (mode === 'quick' || (await hashFile(clientJar, 'sha1')) === client.sha1);
+      if (!same) await fsp.copyFile(vanillaJar, clientJar);
+    }
 
     // Libraries
     const libs = resolveLibraries(effective, this.dirs().libraries, this.env);

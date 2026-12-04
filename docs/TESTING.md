@@ -6,9 +6,10 @@
 ## Как запускать
 
 ```bash
-npm test                       # 33 модульных теста (vitest)
-npm run test:integration       # реальная загрузка Minecraft+Fabric+моды+Java и запуск игры (Node, без Electron)
-npm run test:windows-plan      # план загрузки для Windows x64 по реальным метаданным Mojang/Fabric (HEAD каждого файла)
+npm test                       # 41 модульный тест (vitest)
+npm run test:integration       # реальная загрузка Minecraft+NeoForge+моды+Java и запуск игры (Node, без Electron)
+# node scripts/integration-test.mjs <gameDir> quick <сек> 127.0.0.1:25565  — то же + автоподключение к серверу
+npm run test:windows-plan      # план загрузки для Windows x64 по реальным метаданным Mojang/NeoForge (HEAD каждого файла)
 npm run test:e2e               # E2E собранного Electron-приложения через Playwright (нужен xvfb на Linux)
 ```
 
@@ -17,10 +18,11 @@ npm run test:e2e               # E2E собранного Electron-прилож�
 | Проверка | Результат |
 |---|---|
 | TypeScript (strict) | ✅ без ошибок |
-| Модульные тесты | ✅ 33/33: правила Mojang (вкл. `versionRange` 26.x), слияние Fabric+vanilla, аргументы запуска, Maven-пути, загрузчик с проверкой SHA-1/размера (подмена файла отклоняется, `.part` удаляется), запрет недоверенных хостов и редиректов, пул загрузок, протокол Server List Ping с локальным TCP-сервером, валидация новостей/инстансов/настроек, PKCE, манифест и цикл обновлений (подмена скачанного обновления → отказ установки) |
-| Загрузка из официальных источников | ✅ Minecraft 26.3: манифест → JSON версии (SHA-1) → Java 25 (Mojang `java-runtime-epsilon`, 493 файла) → клиент → 74 библиотеки → ассеты → Fabric 0.20.1 → Simple Voice Chat, Emotecraft, Fabric API, Player Animation Library (SHA-512). ~720 МБ за 32 с; повторная проверка — 3 с |
-| Запуск игры | ⚠️ Частично: Java стартует с корректными аргументами, Fabric загружает 63 мода, Simple Voice Chat инициализирует Opus/RNNoise/Speex/LAME, Emotecraft загружен. Окно игры **не создаётся**, т.к. в контейнере нет GPU: `Couldn't find matching GLX visual` (Xvfb + llvmpipe) и Vulkan без поверхности. На ПК с видеодрайвером этот шаг выполняется системой |
-| План загрузки для Windows x64 | ✅ 81 библиотека (нативы только `natives-windows*`), все URL существуют; Java 25 для `windows-x64` содержит `bin/javaw.exe` |
+| Модульные тесты | ✅ 41/41: правила Mojang (вкл. `versionRange` 26.x), слияние Fabric/NeoForge+vanilla, аргументы запуска BootstrapLauncher (`-p`, `ignoreList`), выбор сборки NeoForge под версию Minecraft, файлы процессоров установщика, Maven-пути, загрузчик с проверкой SHA-1/размера (подмена файла отклоняется, `.part` удаляется), запрет недоверенных хостов и редиректов, пул загрузок, протокол Server List Ping с локальным TCP-сервером, валидация новостей/инстансов (NeoForge чужой версии MC отклоняется)/настроек, PKCE, манифест и цикл обновлений |
+| Загрузка из официальных источников | ✅ Minecraft 1.21.1: манифест → JSON версии (SHA-1) → Java 21 (Mojang `java-runtime-delta`) → **официальный установщик NeoForge 21.1.268** (SHA-256 с maven.neoforged.net, `--install-client`, процессоры создали пропатченный клиент) → клиент → библиотеки → ассеты → Simple Voice Chat `neoforge-1.21.1-2.6.27`, Emotecraft `2.4.12+1.21.1-forge` (SHA-512). ~50 с; повторная быстрая проверка — 2 с |
+| Запуск игры | ✅ (без GPU — программный рендер Xvfb/llvmpipe): ModLauncher → `forgeclient`, NeoForge находит оба мода и их вложенные библиотеки, Voice Chat инициализирует Opus/RNNoise/Speex/LAME, созданы текстурные атласы, игра работает до принудительной остановки. Звука нет (нет аудиоустройства в контейнере) |
+| **Вход на сервер «Эхо Пустоты»** | ✅ Клиент из лаунчера с автоподключением зашёл на тестовый сервер `EchoOfVoid` (NeoForge 21.1.268 + те же моды): `joined the game`, `[voicechat] … successfully connected to voice chat`. Тестовый сервер был в `online-mode=false`, т.к. у теста нет лицензионной сессии; на первом запуске онбординг «Специальные возможности» отключался вручную |
+| План загрузки для Windows x64 | ✅ 176 библиотек (профиль NeoForge из установщика + библиотеки его процессоров + vanilla; нативы только `natives-windows*`), все URL существуют; Java 21 для `windows-x64` содержит `bin/javaw.exe` и `bin/java.exe` (для установщика NeoForge) |
 | E2E Electron-приложения | ✅ 17/17: все 6 страниц, отсутствие Node.js в renderer, работа preload-API, статус сервера, «Играть» без аккаунта ведёт на «Аккаунты», статус и совместимость модов, сохранение настроек, смена языка RU/EN, поиск Java, **восстановление намеренно повреждённого файла мода через UI** (6 с), консоль, отсутствие ошибок в консоли renderer |
 | Сборка Windows | ✅ `EchoOfTheVoid-Setup.exe` (NSIS, PE32) и `EchoOfTheVoid-Portable.exe`; `EchoOfTheVoid.exe` — PE32+ x64; проверены: иконка (16–256 px), VersionInfo, внутри установщика — `app-64.7z`, деинсталлятор (валидный PE), плагины UAC/StdUtils |
 

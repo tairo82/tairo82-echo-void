@@ -4,6 +4,7 @@
 import { existsSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
 import type { InstanceDefinition, ModSpec, ModStatus, ModsReport } from '../../shared/types';
+import { loaderLabel } from '../../shared/types';
 import { downloadFile, fetchJson, isFileValid } from '../services/http';
 
 const API = 'https://api.modrinth.com/v2';
@@ -170,7 +171,7 @@ export async function modsReport(inst: InstanceDefinition, instanceDir: string):
   } catch {
     /* no mods dir yet */
   }
-  const loader = inst.loader.type === 'fabric' ? `Fabric ${inst.loader.version}` : 'Vanilla';
+  const loader = loaderLabel(inst.loader);
   let lock: ModLock;
   let source: 'online' | 'lock';
   try {
