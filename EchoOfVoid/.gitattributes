@@ -1,0 +1,5 @@
+# Windows-скрипты хранятся ровно в том виде, в каком их запускает Windows (CRLF, BOM у .ps1)
+*.bat -text
+*.ps1 -text
+*.ini -text
+*.txt -text

@@ -1,0 +1,23 @@
+# Файлы, которые создаются на ПК при установке и работе сервера
+server/libraries/
+server/world/
+server/logs/
+server/crash-reports/
+server/run.bat
+server/run.sh
+server/eula.txt
+server/ops.json
+server/ops.json.bak
+server/whitelist.json
+server/banned-players.json
+server/banned-ips.json
+server/usercache.json
+server/*.log
+server/*.tmp
+server/.echo-stop-requested
+server/mods/*.jar
+server/backups/update-*/
+server/config/
+backups/*
+!backups/README.txt
+tools/downloads/

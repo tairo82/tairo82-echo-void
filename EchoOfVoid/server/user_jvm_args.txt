@@ -1,0 +1,25 @@
+# Параметры JVM для сервера «Эхо Пустоты» (NeoForge читает этот файл при запуске).
+# ПАМЯТЬ (-Xms/-Xmx) здесь НЕ указывается — она задаётся в scripts\settings.ini (RAM_MAX/RAM_MIN),
+# чтобы был один источник настроек. START.bat передаёт её сам.
+#
+# Сборщик мусора G1 с настройками для игровых серверов (флаги Aikar, проверены на Java 21):
+-XX:+UseG1GC
+-XX:+ParallelRefProcEnabled
+-XX:MaxGCPauseMillis=200
+-XX:+UnlockExperimentalVMOptions
+-XX:+DisableExplicitGC
+-XX:+AlwaysPreTouch
+-XX:G1NewSizePercent=30
+-XX:G1MaxNewSizePercent=40
+-XX:G1HeapRegionSize=8M
+-XX:G1ReservePercent=20
+-XX:G1HeapWastePercent=5
+-XX:G1MixedGCCountTarget=4
+-XX:InitiatingHeapOccupancyPercent=15
+-XX:G1MixedGCLiveThresholdPercent=90
+-XX:G1RSetUpdatingPauseTimePercent=5
+-XX:SurvivorRatio=32
+-XX:+PerfDisableSharedMem
+-XX:MaxTenuringThreshold=1
+# Аварийный дамп при нехватке памяти не пишется (он занимает гигабайты) — только сообщение в лог.
+-XX:+ExitOnOutOfMemoryError
