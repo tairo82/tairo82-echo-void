@@ -1,0 +1,534 @@
+// ─────────────────────────────────────────────────────────────
+// Эхо Пустоты — схема базы данных
+// PostgreSQL + Prisma ORM. Все запросы идут через Prisma (параметризованные),
+// что исключает SQL-инъекции.
+// ─────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ═════════════════════════ Пользователи и доступ ═════════════════════════
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique // owner | administrator | moderator | editor | user
+  name        String
+  description String?
+  priority    Int              @default(0) // больше — старше; нельзя управлять ролями старше своей
+  isSystem    Boolean          @default(true)
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique // например news.manage
+  description String
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  emailVerifiedAt DateTime?
+  handle          String    @unique // публичный адрес профиля /players/[handle]
+  displayName     String
+  avatarUrl       String?
+  bio             String?
+  profilePublic   Boolean   @default(true)
+  roleId          String
+  role            Role      @relation(fields: [roleId], references: [id])
+  bannedAt        DateTime?
+  banReason       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastLoginAt     DateTime?
+
+  accounts         Account[]
+  sessions         Session[]
+  tokens           VerificationToken[]
+  minecraftProfile MinecraftProfile?
+  linkRequests     MinecraftLinkRequest[]
+  achievements     UserAchievement[]
+  storyProgress    UserStoryFlag[]
+  activities       UserActivity[]
+  notifications    Notification[]
+  authoredNews     News[]                 @relation("NewsAuthor")
+  auditLogs        AuditLog[]             @relation("AuditActor")
+  auditTargets     AuditLog[]             @relation("AuditTarget")
+  uploads          MediaFile[]
+}
+
+/// Способ входа. Сейчас поддерживается provider = "credentials" (email + пароль).
+/// Таблица готова к OAuth-провайдерам (Discord, Microsoft) в будущем.
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  passwordHash      String? // Argon2id
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Сессия: в cookie хранится случайный токен, в БД — только его SHA-256.
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  ipAddress  String?
+  userAgent  String?
+
+  @@index([userId])
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  EMAIL_CHANGE
+}
+
+model VerificationToken {
+  id         String       @id @default(cuid())
+  tokenHash  String       @unique
+  purpose    TokenPurpose
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payload    String? // например новый email
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId, purpose])
+}
+
+// ═════════════════════════ Minecraft ═════════════════════════
+
+/// Подтверждённая привязка Minecraft-аккаунта. Создаётся ТОЛЬКО после того,
+/// как игровой сервер подписанным запросом подтвердил владение (команда /link КОД).
+model MinecraftProfile {
+  id         String            @id @default(cuid())
+  userId     String            @unique
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uuid       String            @unique
+  nickname   String
+  linkedAt   DateTime          @default(now())
+  lastSeenAt DateTime?
+  statistics PlayerStatistics?
+}
+
+enum LinkRequestStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+}
+
+model MinecraftLinkRequest {
+  id          String            @id @default(cuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nickname    String
+  codeHash    String            @unique
+  status      LinkRequestStatus @default(PENDING)
+  expiresAt   DateTime
+  confirmedAt DateTime?
+  createdAt   DateTime          @default(now())
+
+  @@index([userId, status])
+}
+
+/// Статистика заполняется только игровым сервером через API интеграции.
+model PlayerStatistics {
+  id                 String           @id @default(cuid())
+  profileId          String           @unique
+  profile            MinecraftProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  playtimeMinutes    Int              @default(0)
+  deaths             Int              @default(0)
+  mobKills           Int              @default(0)
+  playerKills        Int              @default(0)
+  blocksMined        Int              @default(0)
+  blocksPlaced       Int              @default(0)
+  distanceWalkedM    Int              @default(0)
+  riftsClosed        Int              @default(0)
+  artifactsFound     Int              @default(0)
+  questsCompleted    Int              @default(0)
+  extra              Json? // произвольные метрики сезона
+  updatedAt          DateTime         @updatedAt
+}
+
+// ═════════════════════════ Контент: новости ═════════════════════════
+
+enum NewsCategory {
+  PROJECT
+  UPDATE
+  EVENT
+  STORY
+  ANNOUNCEMENT
+  CONTEST
+}
+
+model News {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  title       String
+  excerpt     String
+  content     String // Markdown (рендерится без HTML — защита от XSS)
+  coverUrl    String?
+  category    NewsCategory
+  published   Boolean      @default(false)
+  pinned      Boolean      @default(false)
+  publishedAt DateTime?
+  authorId    String?
+  author      User?        @relation("NewsAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  seasonId    String?
+  season      Season?      @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([published, publishedAt])
+  @@index([category])
+}
+
+// ═════════════════════════ Сезоны ═════════════════════════
+
+enum SeasonStatus {
+  UPCOMING
+  ACTIVE
+  FINISHED
+}
+
+model Season {
+  id          String        @id @default(cuid())
+  number      Int           @unique
+  slug        String        @unique
+  title       String
+  subtitle    String?
+  coverUrl    String?
+  description String
+  storyline   String // Markdown
+  mechanics   String // Markdown
+  status      SeasonStatus  @default(UPCOMING)
+  startDate   DateTime?
+  endDate     DateTime?
+  accentColor String        @default("#8b5cf6")
+  published   Boolean       @default(true)
+  events      SeasonEvent[]
+  gallery     SeasonImage[]
+  news        News[]
+  achievements Achievement[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+enum SeasonEventKind {
+  STORY
+  EVENT
+  UPDATE
+  MILESTONE
+}
+
+model SeasonEvent {
+  id          String          @id @default(cuid())
+  seasonId    String
+  season      Season          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  kind        SeasonEventKind @default(STORY)
+  date        DateTime
+  createdAt   DateTime        @default(now())
+
+  @@index([seasonId, date])
+}
+
+model SeasonImage {
+  id        String   @id @default(cuid())
+  seasonId  String
+  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// ═════════════════════════ Лор ═════════════════════════
+
+enum LoreCategory {
+  WORLD_HISTORY
+  CIVILIZATIONS
+  CHARACTERS
+  RIFTS
+  ARTIFACTS
+  ORGANIZATIONS
+  MYSTERIES
+  TIMELINE
+  SECRET
+}
+
+model LoreArticle {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  title       String
+  summary     String
+  content     String // Markdown
+  coverUrl    String?
+  category    LoreCategory
+  published   Boolean      @default(false)
+  sortOrder   Int          @default(0)
+  eraLabel    String? // подпись эпохи для хронологии
+  /// Если задан — материал скрыт, пока у игрока нет этого сюжетного флага.
+  unlockFlagId String?
+  unlockFlag   StoryFlag?  @relation(fields: [unlockFlagId], references: [id], onDelete: SetNull)
+  character   Character?
+  artifact    Artifact?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([category, published])
+}
+
+model Character {
+  id          String      @id @default(cuid())
+  articleId   String      @unique
+  article     LoreArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  epithet     String?
+  affiliation String?
+  status      String? // жив / пропал / неизвестно
+  firstSeen   String?
+}
+
+model Artifact {
+  id        String      @id @default(cuid())
+  articleId String      @unique
+  article   LoreArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  rarity    Rarity      @default(RARE)
+  origin    String?
+  power     String?
+  location  String?
+}
+
+/// Сюжетный флаг: событие истории, которое игрок может «пережить».
+/// Открывает скрытые материалы лора.
+model StoryFlag {
+  id          String          @id @default(cuid())
+  key         String          @unique
+  title       String
+  description String?
+  articles    LoreArticle[]
+  users       UserStoryFlag[]
+  createdAt   DateTime        @default(now())
+}
+
+model UserStoryFlag {
+  userId     String
+  flagId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flag       StoryFlag @relation(fields: [flagId], references: [id], onDelete: Cascade)
+  source     GrantSource @default(SERVER)
+  unlockedAt DateTime  @default(now())
+
+  @@id([userId, flagId])
+}
+
+// ═════════════════════════ Достижения ═════════════════════════
+
+enum Rarity {
+  COMMON
+  UNCOMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum AchievementCategory {
+  STORY
+  EXPLORATION
+  COMBAT
+  COMMUNITY
+  EVENT
+  SPECIAL
+}
+
+enum GrantSource {
+  SERVER
+  ADMIN
+  SYSTEM
+}
+
+model Achievement {
+  id          String              @id @default(cuid())
+  key         String              @unique // совпадает с ключом в плагине сервера
+  title       String
+  description String
+  icon        String              @default("sparkles")
+  rarity      Rarity              @default(COMMON)
+  category    AchievementCategory @default(EXPLORATION)
+  hidden      Boolean             @default(false) // описание скрыто до получения
+  seasonId    String?
+  season      Season?             @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  users       UserAchievement[]
+  createdAt   DateTime            @default(now())
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  source        GrantSource @default(SERVER)
+  visible       Boolean     @default(true) // администрация может скрыть с публичного профиля
+  grantedAt     DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+// ═════════════════════════ Документация, FAQ ═════════════════════════
+
+enum DocCategory {
+  RULES
+  GUIDES
+  LEGAL
+  HELP
+}
+
+model DocPage {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  summary   String
+  content   String // Markdown
+  category  DocCategory
+  sortOrder Int         @default(0)
+  published Boolean     @default(true)
+  updatedAt DateTime    @updatedAt
+  createdAt DateTime    @default(now())
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  showOnHome Boolean @default(true)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ═════════════════════════ Настройки, медиа, журналы ═════════════════════════
+
+/// Единственная строка (id = 1) с глобальными настройками проекта.
+model ServerSettings {
+  id             Int      @id @default(1)
+  projectName    String   @default("Эхо Пустоты")
+  tagline        String   @default("Каждый мир хранит свои тайны. Но некоторые тайны лучше не пробуждать.")
+  serverAddress  String   @default("play.example.com")
+  serverPort     Int      @default(25565)
+  minecraftVersion String @default("1.21.4")
+  statusEnabled  Boolean  @default(true)
+  discordUrl     String?
+  telegramUrl    String?
+  youtubeUrl     String?
+  vkUrl          String?
+  tiktokUrl      String?
+  logoUrl        String?
+  heroImageUrl   String?
+  ogImageUrl     String?
+  registrationOpen Boolean @default(true)
+  updatedAt      DateTime @updatedAt
+}
+
+model MediaFile {
+  id         String   @id @default(cuid())
+  path       String   @unique // относительный путь внутри UPLOAD_DIR
+  mimeType   String
+  width      Int?
+  height     Int?
+  sizeBytes  Int
+  uploaderId String?
+  uploader   User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // news.create, user.ban, achievement.grant…
+  entityType String
+  entityId   String?
+  targetUserId String?
+  targetUser User?    @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+enum ActivityKind {
+  REGISTERED
+  EMAIL_VERIFIED
+  LOGIN
+  PASSWORD_CHANGED
+  MINECRAFT_LINKED
+  MINECRAFT_UNLINKED
+  ACHIEVEMENT
+  STORY
+  PROFILE_UPDATED
+}
+
+model UserActivity {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      ActivityKind
+  message   String
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+/// Идемпотентность запросов игрового сервера (защита от повторной отправки).
+model IntegrationNonce {
+  nonce     String   @id
+  createdAt DateTime @default(now())
+}

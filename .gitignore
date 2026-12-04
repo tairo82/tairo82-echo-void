@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+.env.local
+storage/
+lib/generated/
+*.tsbuildinfo
+next-env.d.ts
+coverage
+tests/e2e/screenshots
