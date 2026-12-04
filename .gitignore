@@ -9,3 +9,4 @@ lib/generated/
 next-env.d.ts
 coverage
 tests/e2e/screenshots
+*.zip
