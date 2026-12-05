@@ -33,7 +33,7 @@ export default async function PlayerProfilePage({ params }: Props) {
             Редактировать профиль
           </ButtonLink>
         ) : (
-          <ButtonLink href={viewer ? `/account/messages/${p.handle}` : `/login?next=${encodeURIComponent(`/account/messages/${p.handle}`)}`} size="sm">
+          <ButtonLink href={viewer ? `/account/messages/to/${p.handle}` : `/login?next=${encodeURIComponent(`/account/messages/to/${p.handle}`)}`} size="sm">
             <MessageSquare className="size-4" /> Написать
           </ButtonLink>
         )}

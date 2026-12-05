@@ -74,8 +74,8 @@ model User {
   auditLogs        AuditLog[]             @relation("AuditActor")
   auditTargets     AuditLog[]             @relation("AuditTarget")
   uploads          MediaFile[]
-  conversationsA   Conversation[]         @relation("ConversationA")
-  conversationsB   Conversation[]         @relation("ConversationB")
+  chatMemberships  ConversationParticipant[]
+  ownedChats       Conversation[]         @relation("ConversationOwner")
   messagesSent     DirectMessage[]        @relation("MessageSender")
   blocking         UserBlock[]            @relation("Blocker")
   blockedBy        UserBlock[]            @relation("Blocked")
@@ -543,22 +543,37 @@ model IntegrationNonce {
 // Личные сообщения
 // ─────────────────────────────────────────────────────────
 
-/// Диалог двух пользователей. userAId всегда лексикографически меньше userBId — одна пара, один диалог.
+enum ConversationKind {
+  DIRECT // личный диалог двух игроков
+  GROUP // группа до 20 участников
+}
+
 model Conversation {
-  id            String          @id @default(cuid())
-  userAId       String
-  userA         User            @relation("ConversationA", fields: [userAId], references: [id], onDelete: Cascade)
-  userBId       String
-  userB         User            @relation("ConversationB", fields: [userBId], references: [id], onDelete: Cascade)
-  aReadAt       DateTime?
-  bReadAt       DateTime?
-  lastMessageAt DateTime        @default(now())
-  createdAt     DateTime        @default(now())
+  id            String                    @id @default(cuid())
+  kind          ConversationKind          @default(DIRECT)
+  /// Для личного диалога: "<меньший id>:<больший id>" — одна пара, один диалог
+  directKey     String?                   @unique
+  title         String?
+  ownerId       String?
+  owner         User?                     @relation("ConversationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  lastMessageAt DateTime                  @default(now())
+  createdAt     DateTime                  @default(now())
+  participants  ConversationParticipant[]
   messages      DirectMessage[]
 
-  @@unique([userAId, userBId])
-  @@index([userAId, lastMessageAt])
-  @@index([userBId, lastMessageAt])
+  @@index([lastMessageAt])
+}
+
+model ConversationParticipant {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  joinedAt       DateTime     @default(now())
+
+  @@id([conversationId, userId])
+  @@index([userId])
 }
 
 model DirectMessage {
@@ -567,7 +582,13 @@ model DirectMessage {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   senderId       String
   sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  body           String       @db.VarChar(2000)
+  body           String       @default("") @db.VarChar(2000)
+  /// Фото: путь внутри UPLOAD_DIR/private, отдаётся только участникам беседы
+  imagePath      String?
+  imageWidth     Int?
+  imageHeight    Int?
+  /// Служебная строка: «… приглашает в группу», «… покидает группу»
+  system         Boolean      @default(false)
   createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt])

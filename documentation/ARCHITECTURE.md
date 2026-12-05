@@ -52,7 +52,12 @@ proxy.ts             быстрый редирект неавторизован�
 - **Контент:** `News`, `Season` + `SeasonEvent` + `SeasonImage`, `LoreArticle` (+ `Character`, `Artifact`), `DocPage`, `FaqItem`.
 - **Сюжет:** `StoryFlag`, `UserStoryFlag`. Статья лора с `unlockFlagId` скрыта, пока у пользователя нет этого флага.
 - **Достижения:** `Achievement` (5 редкостей, скрытые достижения), `UserAchievement` (источник выдачи, видимость).
-- **Личные сообщения:** `Conversation` (одна пара — один диалог, отметки прочтения у каждого участника), `DirectMessage`, `UserBlock`.
+- **Личные сообщения и группы:**
+  - `Conversation` с типом `DIRECT` или `GROUP`. Для личного диалога уникальный `directKey` (пара id), поэтому одна пара игроков — один диалог. У группы есть название и владелец.
+  - `ConversationParticipant` хранит участников и отметку прочтения у каждого.
+  - `DirectMessage` содержит текст, необязательное фото (`imagePath`, размеры) и флаг `system` для служебных строк («… приглашает в группу»).
+  - `UserBlock` — блокировки.
+  - Адреса: `/account/messages/<id>` — беседа, `/account/messages/to/<ник>` — открыть диалог с игроком, `/account/messages/new` — создать группу. Новые сообщения подгружаются через `GET /api/messages/<id>?after=…` раз в 4 секунды.
 - **Система:** `ServerSettings` (одна строка), `MediaFile`, `AuditLog`, `UserActivity`, `Notification`, `IntegrationNonce`.
 
 ## Интернационализация
