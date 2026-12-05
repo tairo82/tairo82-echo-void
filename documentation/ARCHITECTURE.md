@@ -52,6 +52,7 @@ proxy.ts             быстрый редирект неавторизован�
 - **Контент:** `News`, `Season` + `SeasonEvent` + `SeasonImage`, `LoreArticle` (+ `Character`, `Artifact`), `DocPage`, `FaqItem`.
 - **Сюжет:** `StoryFlag`, `UserStoryFlag`. Статья лора с `unlockFlagId` скрыта, пока у пользователя нет этого флага.
 - **Достижения:** `Achievement` (5 редкостей, скрытые достижения), `UserAchievement` (источник выдачи, видимость).
+- **Личные сообщения:** `Conversation` (одна пара — один диалог, отметки прочтения у каждого участника), `DirectMessage`, `UserBlock`.
 - **Система:** `ServerSettings` (одна строка), `MediaFile`, `AuditLog`, `UserActivity`, `Notification`, `IntegrationNonce`.
 
 ## Интернационализация

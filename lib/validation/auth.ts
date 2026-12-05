@@ -56,6 +56,7 @@ export const profileSchema = z.object({
   displayName: displayNameSchema,
   bio: z.string().trim().max(400, "Максимум 400 символов").optional().default(""),
   profilePublic: z.boolean(),
+  allowMessages: z.boolean(),
 });
 
 export const minecraftNicknameSchema = z

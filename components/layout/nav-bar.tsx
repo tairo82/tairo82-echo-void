@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Shield, User } from "lucide-react";
+import { Menu, X, Shield, User, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS } from "./nav-links";
 import { Logo } from "./logo";
 import { buttonClasses } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 
-type NavUser = { displayName: string; handle: string; avatarUrl: string | null; isStaff: boolean } | null;
+type NavUser = { displayName: string; handle: string; avatarUrl: string | null; isStaff: boolean; unread: number } | null;
 
 export function NavBar({ projectName, logoUrl, user }: { projectName: string; logoUrl: string | null; user: NavUser }) {
   const pathname = usePathname();
@@ -70,6 +70,10 @@ export function NavBar({ projectName, logoUrl, user }: { projectName: string; lo
                   <Shield className="size-4" /> Админ
                 </Link>
               )}
+              <Link href="/account/messages" className={cn(buttonClasses("ghost", "sm"), "relative")} title="Личные сообщения" aria-label={user.unread ? `Личные сообщения, непрочитанных: ${user.unread}` : "Личные сообщения"}>
+                <MessagesSquare className="size-4" />
+                {user.unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4.5 place-items-center rounded-full bg-rift-500 px-1 text-[10px] leading-4.5 font-semibold text-white">{user.unread > 9 ? "9+" : user.unread}</span>}
+              </Link>
               <Link href="/account" className="flex items-center gap-2.5 rounded-xl border border-line-strong py-1 pr-3.5 pl-1 text-sm font-medium text-ink transition hover:border-rift-400/50">
                 <Avatar src={user.avatarUrl} name={user.displayName} size={30} />
                 {user.displayName}
@@ -125,6 +129,9 @@ export function NavBar({ projectName, logoUrl, user }: { projectName: string; lo
                 <div className="flex flex-col gap-2">
                   <Link href="/account" className={buttonClasses("secondary", "lg")}>
                     <User className="size-4" /> Личный кабинет
+                  </Link>
+                  <Link href="/account/messages" className={buttonClasses("secondary", "lg")}>
+                    <MessagesSquare className="size-4" /> Сообщения{user.unread > 0 ? ` (${user.unread})` : ""}
                   </Link>
                   {user.isStaff && (
                     <Link href="/admin" className={buttonClasses("ghost", "lg")}>

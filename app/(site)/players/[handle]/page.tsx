@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EyeOff } from "lucide-react";
+import { EyeOff, MessageSquare } from "lucide-react";
 import { getCurrentUser, can } from "@/lib/auth/session";
 import { getProfileData } from "@/features/players/queries";
 import { ProfileAchievements, ProfileHeader, ProfileStats, ProfileStory } from "@/features/profile/profile-view";
@@ -28,9 +28,13 @@ export default async function PlayerProfilePage({ params }: Props) {
   return (
     <>
       <ProfileHeader p={p}>
-        {isSelf && (
+        {isSelf ? (
           <ButtonLink href="/account/settings" variant="secondary" size="sm">
             Редактировать профиль
+          </ButtonLink>
+        ) : (
+          <ButtonLink href={viewer ? `/account/messages/${p.handle}` : `/login?next=${encodeURIComponent(`/account/messages/${p.handle}`)}`} size="sm">
+            <MessageSquare className="size-4" /> Написать
           </ButtonLink>
         )}
       </ProfileHeader>

@@ -30,7 +30,7 @@ function useToastOnResult(state: ActionState) {
   }, [state, toast]);
 }
 
-export function ProfileForm({ displayName, bio, profilePublic }: { displayName: string; bio: string | null; profilePublic: boolean }) {
+export function ProfileForm({ displayName, bio, profilePublic, allowMessages }: { displayName: string; bio: string | null; profilePublic: boolean; allowMessages: boolean }) {
   const [state, action] = useActionState(updateProfileAction, init);
   useToastOnResult(state);
   return (
@@ -42,6 +42,7 @@ export function ProfileForm({ displayName, bio, profilePublic }: { displayName: 
         <Textarea id="bio" name="bio" defaultValue={bio ?? ""} maxLength={400} />
       </Field>
       <Checkbox name="profilePublic" defaultChecked={profilePublic} label="Публичный профиль — другие игроки видят мои достижения и статистику" />
+      <Checkbox name="allowMessages" defaultChecked={allowMessages} label="Разрешить личные сообщения от других игроков" />
       <SubmitButton>Сохранить</SubmitButton>
     </form>
   );

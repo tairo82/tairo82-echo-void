@@ -27,7 +27,7 @@ export default async function SettingsPage() {
     <div className="grid gap-8 lg:grid-cols-2">
       <section className={card}>
         <h2 className="mb-6 font-display text-lg text-ink">Профиль</h2>
-        <ProfileForm displayName={u.displayName} bio={u.bio} profilePublic={u.profilePublic} />
+        <ProfileForm displayName={u.displayName} bio={u.bio} profilePublic={u.profilePublic} allowMessages={u.allowMessages} />
       </section>
       <div className="space-y-8">
         <section className={card}>

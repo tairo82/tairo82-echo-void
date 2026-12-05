@@ -17,7 +17,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "start:railway": "prisma migrate deploy && prisma db seed && next start"
+    "start:railway": "prisma migrate deploy && prisma db seed && next start",
+    "test:e2e:messages": "node tests/e2e/messages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

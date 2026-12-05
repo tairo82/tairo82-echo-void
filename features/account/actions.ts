@@ -23,9 +23,9 @@ async function me() {
 
 export async function updateProfileAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const user = await me();
-  const parsed = profileSchema.safeParse(formToObject(fd, ["profilePublic"]));
+  const parsed = profileSchema.safeParse(formToObject(fd, ["profilePublic", "allowMessages"]));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  await db.user.update({ where: { id: user.id }, data: { displayName: parsed.data.displayName, bio: parsed.data.bio || null, profilePublic: parsed.data.profilePublic } });
+  await db.user.update({ where: { id: user.id }, data: { displayName: parsed.data.displayName, bio: parsed.data.bio || null, profilePublic: parsed.data.profilePublic, allowMessages: parsed.data.allowMessages } });
   await recordActivity(user.id, "PROFILE_UPDATED", "Профиль обновлён");
   revalidatePath("/account", "layout");
   return { ok: true, message: "Профиль сохранён" };
