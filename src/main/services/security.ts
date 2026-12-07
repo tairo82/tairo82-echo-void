@@ -18,6 +18,8 @@ export const BASE_ALLOWED_HOSTS: readonly string[] = [
   'user.auth.xboxlive.com',
   'xsts.auth.xboxlive.com',
   'api.minecraftservices.com',
+  // Подтверждение аккаунта для чата игроков (как при входе на сервер в online-mode)
+  'sessionserver.mojang.com',
   // Fabric loader (needed for the voice chat & emotes client components)
   'meta.fabricmc.net',
   'maven.fabricmc.net',

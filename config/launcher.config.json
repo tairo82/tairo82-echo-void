@@ -14,6 +14,9 @@
   "updates": {
     "manifestUrl": ""
   },
+  "chat": {
+    "url": ""
+  },
   "trustedHosts": [
     "raw.githubusercontent.com",
     "github.com",

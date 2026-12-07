@@ -176,6 +176,7 @@ export interface AppInfo {
   defaultGameDir: string;
   authConfigured: boolean;
   newsConfigured: boolean;
+  chatConfigured: boolean;
   updatesConfigured: boolean;
   totalMemoryMb: number;
 }
@@ -184,6 +185,46 @@ export interface LogLine {
   level: 'info' | 'warn' | 'error' | 'game';
   text: string;
   time: number;
+}
+
+export interface ChatUser {
+  uuid: string;
+  name: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  from: ChatUser;
+  /** null = общий чат */
+  to: ChatUser | null;
+  text: string;
+  time: number;
+  /** Локальное служебное сообщение (ответ на команду и т.п.) */
+  system?: boolean;
+}
+
+export interface ChatConversation {
+  peer: ChatUser;
+  messages: ChatMessage[];
+  unread: number;
+  /** История с сервера уже загружена */
+  loaded: boolean;
+  lastTime: number;
+}
+
+export interface ChatState {
+  /** disabled — адрес чата не настроен; no-account — нужен вход в аккаунт */
+  status: 'disabled' | 'no-account' | 'connecting' | 'online' | 'offline' | 'banned';
+  error?: string;
+  me: (ChatUser & { admin: boolean }) | null;
+  online: ChatUser[];
+  global: ChatMessage[];
+  unreadGlobal: number;
+  conversations: ChatConversation[];
+  /** 0 — можно писать; null — бессрочный запрет; число — запрет до этого времени (мс) */
+  mutedUntil: number | null;
+  /** Через сколько мс будет следующая попытка подключения */
+  retryInMs?: number;
 }
 
 /** The API exposed on window.echo by the preload script. */
@@ -223,6 +264,13 @@ export interface EchoApi {
   news: { list(): Promise<NewsItem[]> };
   server: { status(instanceId: string): Promise<ServerStatus> };
   java: { detect(): Promise<JavaInstall[]> };
+  chat: {
+    state(): Promise<ChatState>;
+    send(to: string | null, text: string): Promise<void>;
+    /** Что сейчас открыто в чате: null — общий чат, uuid — личная переписка, false — вкладка чата закрыта */
+    open(peer: string | null | false): Promise<void>;
+    reconnect(): Promise<void>;
+  };
   updater: {
     state(): Promise<UpdateState>;
     check(): Promise<UpdateState>;
@@ -234,4 +282,5 @@ export interface EchoApi {
   on(channel: 'game:state', cb: (s: GameState) => void): () => void;
   on(channel: 'updater:state', cb: (s: UpdateState) => void): () => void;
   on(channel: 'accounts:changed', cb: (a: PublicAccount[]) => void): () => void;
+  on(channel: 'chat:state', cb: (s: ChatState) => void): () => void;
 }

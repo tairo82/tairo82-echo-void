@@ -1,11 +1,12 @@
 // Electron main process: window, tray, secure IPC and orchestration of all services.
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, shell, Tray, session, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, Notification, shell, Tray, session, type IpcMainInvokeEvent } from 'electron';
 import { existsSync, readFileSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
 import os from 'node:os';
 import type { ChildProcess } from 'node:child_process';
 import type { AppInfo, GameState, InstanceDefinition, LaunchProgress, LogLine, Settings } from '../shared/types';
-import { setFetch } from './services/http';
+import { HttpError, request, setFetch } from './services/http';
+import { ChatClient, validateChatUrl, type ChatSession } from './services/chat';
 import { isSafeExternalUrl, setTrustedHosts, addTrustedHostFromUrl } from './services/security';
 import { SettingsStore, defaultSettings } from './services/settings';
 import { loadInstances, loadNews } from './services/content';
@@ -38,6 +39,7 @@ interface LauncherConfig {
   news: { url: string };
   instances: { remoteUrl: string };
   updates: { manifestUrl: string };
+  chat?: { url: string };
   trustedHosts: string[];
 }
 
@@ -46,6 +48,11 @@ const bundledInstances = readConfig<unknown>('instances.json');
 const bundledNews = readConfig<unknown>('news.json');
 setTrustedHosts(config.trustedHosts ?? []);
 for (const u of [config.news.url, config.instances.remoteUrl, config.updates.manifestUrl]) if (u) addTrustedHostFromUrl(u);
+
+// Адрес чата. ECHO_CHAT_URL / ECHO_TEST_CHAT_NAME — только для автотестов несобранной версии.
+const devBuild = !app.isPackaged;
+const chatUrl = (devBuild && process.env.ECHO_CHAT_URL) || config.chat?.url || '';
+const testChatName = devBuild ? process.env.ECHO_TEST_CHAT_NAME : undefined;
 
 // Single instance
 if (!app.requestSingleInstanceLock()) {
@@ -59,6 +66,7 @@ let quitting = false;
 let settings: SettingsStore;
 let accounts: AccountManager;
 let updater: Updater;
+let chat: ChatClient;
 let instances: InstanceDefinition[] = [];
 let game: { proc: ChildProcess; instanceId: string } | null = null;
 let launchAbort: AbortController | null = null;
@@ -250,6 +258,7 @@ function registerIpc() {
     defaultGameDir: defaultGameDir(),
     authConfigured: accounts.configured,
     newsConfigured: !!config.news.url,
+    chatConfigured: !!validateChatUrl(chatUrl),
     updatesConfigured: !!config.updates.manifestUrl,
     totalMemoryMb: Math.floor(os.totalmem() / 1024 / 1024)
   }));
@@ -289,8 +298,10 @@ function registerIpc() {
 
   handle('settings:get', () => settings.get());
   handle('settings:set', async (patch) => {
+    const before = settings.get().activeAccountId;
     const s = await settings.set(patch);
     if (patch && typeof patch === 'object' && 'launchOnStartup' in patch) applyLoginItem(s);
+    if (s.activeAccountId !== before) void chat.start();
     return s;
   });
 
@@ -298,6 +309,7 @@ function registerIpc() {
   handle('accounts:login', async () => {
     const acc = await accounts.login(win);
     await settings.set({ activeAccountId: acc.id });
+    void chat.start();
     return acc;
   });
   handle('accounts:logout', async (id) => {
@@ -306,11 +318,14 @@ function registerIpc() {
     if (settings.get().activeAccountId === id) {
       const rest = await accounts.list();
       await settings.set({ activeAccountId: rest[0]?.id ?? null });
+      void chat.start();
     }
   });
   handle('accounts:setActive', async (id) => {
     if (typeof id !== 'string' || !accounts.has(id)) throw new Error('Аккаунт не найден');
+    const changed = settings.get().activeAccountId !== id;
     await settings.set({ activeAccountId: id });
+    if (changed) void chat.start();
   });
 
   handle('instances:list', () => instances);
@@ -331,6 +346,17 @@ function registerIpc() {
     return pingServer(inst.server.host, inst.server.port);
   });
   handle('java:detect', () => detectJava(join(settings.get().gameDir, 'runtime')));
+
+  handle('chat:state', () => chat.getState());
+  handle('chat:send', (to, text) => {
+    if ((to !== null && typeof to !== 'string') || typeof text !== 'string') throw new Error('Некорректное сообщение');
+    return chat.send(to, text);
+  });
+  handle('chat:open', (peer) => {
+    if (peer !== null && peer !== false && typeof peer !== 'string') throw new Error('Некорректный игрок');
+    chat.open(peer);
+  });
+  handle('chat:reconnect', () => chat.start());
 
   handle('updater:state', () => updater.getState());
   handle('updater:check', () => updater.check());
@@ -393,6 +419,38 @@ app.whenReady().then(async () => {
       app.quit();
     }
   });
+  chat = new ChatClient({
+    url: chatUrl,
+    getSession: async (): Promise<ChatSession | null> => {
+      if (testChatName) return { username: testChatName, uuid: '', accessToken: '' };
+      const id = settings.get().activeAccountId;
+      if (!id || !accounts.has(id)) return null;
+      const s = await accounts.sessionFor(id);
+      return { username: s.username, uuid: s.uuid, accessToken: s.accessToken };
+    },
+    joinServer: async (s, serverId) => {
+      if (testChatName) return; // локальный тестовый сервер чата не проверяет аккаунт
+      const res = await request('https://sessionserver.mojang.com/session/minecraft/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: s.accessToken, selectedProfile: s.uuid, serverId })
+      });
+      if (res.status !== 204 && res.status !== 200) throw new HttpError(`Mojang ответил ${res.status}`, res.status);
+    },
+    onState: (st) => send('chat:state', st),
+    onIncoming: (m) => {
+      if (win?.isFocused() || !Notification.isSupported()) return;
+      const n = new Notification({ title: `Сообщение от ${m.from.name}`, body: m.text.slice(0, 200), silent: false, icon: iconPath() || undefined });
+      n.on('click', () => {
+        win?.show();
+        win?.focus();
+      });
+      n.show();
+      win?.flashFrame(true);
+    },
+    log: (l, t) => log(l, t)
+  });
+
   await refreshInstances().catch((e) => log('error', `Конфигурация инстансов: ${e instanceof Error ? e.message : e}`));
   if (!instances.length) instances = (await loadInstances('', bundledInstances, null)).list;
 
@@ -401,6 +459,7 @@ app.whenReady().then(async () => {
   createTray();
   if (process.argv.includes('--hidden') && tray) win?.hide();
   applyLoginItem(settings.get());
+  void chat.start();
   log('info', `Эхо Пустоты Launcher ${app.getVersion()}${isPortable ? ' (portable)' : ''} — ${process.platform} ${os.release()}`);
 
   const s = settings.get();

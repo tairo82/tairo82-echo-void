@@ -12,6 +12,7 @@
 | `news.url` | HTTPS-URL JSON-ленты новостей. Пусто — показываются встроенные новости из `config/news.json`. |
 | `instances.remoteUrl` | HTTPS-URL удалённого описания инстансов (сервер, версия, моды). Пусто — используется `config/instances.json`. |
 | `updates.manifestUrl` | HTTPS-URL манифеста обновлений `latest.json` (см. [UPDATES.md](UPDATES.md)). Пусто — обновления отключены. |
+| `chat.url` | Адрес сервера чата игроков, `wss://…` (см. [CHAT.md](CHAT.md)). Пусто — чат отключён. |
 | `trustedHosts` | Дополнительные доверенные хосты для загрузок (новости, обновления). Хосты из трёх URL выше добавляются автоматически. |
 
 ## Адрес сервера — `config/instances.json`

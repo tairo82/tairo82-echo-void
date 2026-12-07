@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AppInfo, EchoApi, GameState, InstanceDefinition, LaunchProgress, PublicAccount, Settings, UpdateState } from '../../shared/types';
+import type { AppInfo, ChatState, EchoApi, GameState, InstanceDefinition, LaunchProgress, PublicAccount, Settings, UpdateState } from '../../shared/types';
 import { translate, type I18nKey } from '../i18n';
 
 declare global {
@@ -10,7 +10,7 @@ declare global {
 
 export const api = (): EchoApi => window.echo;
 
-export type Page = 'home' | 'instances' | 'mods' | 'news' | 'settings' | 'accounts';
+export type Page = 'home' | 'instances' | 'mods' | 'news' | 'chat' | 'settings' | 'accounts';
 
 export interface Toast {
   id: number;
@@ -27,6 +27,9 @@ interface Store {
   progress: LaunchProgress | null;
   game: GameState;
   update: UpdateState | null;
+  chat: ChatState | null;
+  /** Непрочитанные сообщения чата (общий + личные) */
+  chatUnread: number;
   page: Page;
   toasts: Toast[];
   setPage(p: Page): void;
@@ -54,6 +57,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<LaunchProgress | null>(null);
   const [game, setGame] = useState<GameState>({ running: false });
   const [update, setUpdate] = useState<UpdateState | null>(null);
+  const [chat, setChat] = useState<ChatState | null>(null);
   const [page, setPage] = useState<Page>('home');
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -65,7 +69,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const a = api();
-    void Promise.all([a.app.info(), a.settings.get(), a.accounts.list(), a.instances.list(), a.launcher.state(), a.updater.state()]).then(([i, s, acc, inst, g, u]) => {
+    void Promise.all([a.app.info(), a.settings.get(), a.accounts.list(), a.instances.list(), a.launcher.state(), a.updater.state(), a.chat.state()]).then(([i, s, acc, inst, g, u, c]) => {
+      setChat(c);
       setInfo(i);
       setSettings(s);
       setAccounts(acc);
@@ -80,7 +85,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (g.error) toast('error', g.error);
       }),
       a.on('updater:state', setUpdate),
-      a.on('accounts:changed', setAccounts)
+      a.on('accounts:changed', setAccounts),
+      a.on('chat:state', setChat)
     ];
     return () => offs.forEach((o) => o());
   }, [toast]);
@@ -108,8 +114,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => {
     const activeAccount = accounts.find((a) => a.id === settings?.activeAccountId) ?? null;
     const activeInstance = instances.find((i) => i.id === settings?.activeInstanceId) ?? instances[0] ?? null;
-    return { ready: !!info && !!settings, info, settings, accounts, instances, progress, game, update, page, toasts, setPage, t, updateSettings, reloadAccounts, toast, activeAccount, activeInstance };
-  }, [info, settings, accounts, instances, progress, game, update, page, toasts, t, updateSettings, reloadAccounts, toast]);
+    const chatUnread = chat ? chat.unreadGlobal + chat.conversations.reduce((n, c) => n + c.unread, 0) : 0;
+    return { ready: !!info && !!settings, info, settings, accounts, instances, progress, game, update, chat, chatUnread, page, toasts, setPage, t, updateSettings, reloadAccounts, toast, activeAccount, activeInstance };
+  }, [info, settings, accounts, instances, progress, game, update, chat, page, toasts, t, updateSettings, reloadAccounts, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

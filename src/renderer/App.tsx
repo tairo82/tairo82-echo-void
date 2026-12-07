@@ -10,6 +10,7 @@ import { HomePage } from './pages/Home';
 import { InstancesPage } from './pages/Instances';
 import { ModsPage } from './pages/Mods';
 import { NewsPage } from './pages/News';
+import { ChatPage } from './pages/Chat';
 import { SettingsPage } from './pages/Settings';
 import { AccountsPage } from './pages/Accounts';
 
@@ -33,6 +34,7 @@ export function App() {
           {page === 'instances' && <InstancesPage />}
           {page === 'mods' && <ModsPage />}
           {page === 'news' && <NewsPage />}
+          {page === 'chat' && <ChatPage />}
           {page === 'settings' && <SettingsPage />}
           {page === 'accounts' && <AccountsPage />}
         </div>

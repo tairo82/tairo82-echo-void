@@ -1,4 +1,4 @@
-import { Home, Layers, Puzzle, Newspaper, Settings, Users } from 'lucide-react';
+import { Home, Layers, Puzzle, Newspaper, Settings, Users, MessagesSquare } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { useStore, type Page } from '../services/store';
 import type { I18nKey } from '../i18n';
@@ -11,12 +11,13 @@ const items: Array<{ page: Page; icon: ComponentType<{ size?: number; className?
   { page: 'instances', icon: Layers, key: 'nav.instances' },
   { page: 'mods', icon: Puzzle, key: 'nav.mods' },
   { page: 'news', icon: Newspaper, key: 'nav.news' },
+  { page: 'chat', icon: MessagesSquare, key: 'nav.chat' },
   { page: 'settings', icon: Settings, key: 'nav.settings' },
   { page: 'accounts', icon: Users, key: 'nav.accounts' }
 ];
 
 export function Sidebar() {
-  const { page, setPage, t, activeAccount, info, update } = useStore();
+  const { page, setPage, t, activeAccount, info, update, chatUnread } = useStore();
   const status = !activeAccount ? t('user.signedOut') : activeAccount.status === 'error' ? t('user.needRelogin') : t('user.signedIn');
   const dot = !activeAccount ? 'bg-zinc-500' : activeAccount.status === 'error' ? 'bg-amber-400' : 'bg-teal-400 shadow-[0_0_8px_#2dd4bf]';
   return (
@@ -40,6 +41,9 @@ export function Sidebar() {
               {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-violet-400 to-teal-300 shadow-[0_0_12px_#8b5cf6]" />}
               <Icon size={18} className={cx('transition-colors', active ? 'text-violet-300' : 'text-zinc-500 group-hover:text-violet-300')} />
               {t(key)}
+              {p === 'chat' && chatUnread > 0 && (
+                <span data-testid="chat-unread" className="ml-auto min-w-5 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-1.5 text-center text-[11px] font-bold leading-5 text-white shadow-[0_0_10px_#8b5cf6]">{chatUnread > 99 ? '99+' : chatUnread}</span>
+              )}
               {p === 'settings' && (update?.status === 'available' || update?.status === 'ready') && <span className="ml-auto h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />}
             </button>
           );

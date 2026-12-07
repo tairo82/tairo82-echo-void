@@ -53,6 +53,7 @@ for (const [label, file, marker] of [
   ['Инстансы', '2-instances.png', 'Проверить и восстановить'],
   ['Моды', '3-mods.png', 'Simple Voice Chat'],
   ['Новости', '4-news.png', 'Добро пожаловать в Эхо Пустоты'],
+  ['Чат', '7-chat-disabled.png', 'Чат ещё не настроен'],
   ['Настройки', '5-settings.png', 'Оперативная память']
 ]) {
   await win.click(`aside >> text=${label}`);

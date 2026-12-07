@@ -1,0 +1,11 @@
+{
+  "name": "echo-of-the-void-chat-server",
+  "version": "1.0.0",
+  "description": "Сервер чата лаунчера «Эхо Пустоты»: общий чат и личные сообщения, вход по аккаунту Minecraft (Mojang session server)",
+  "private": true,
+  "type": "module",
+  "main": "server.mjs",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

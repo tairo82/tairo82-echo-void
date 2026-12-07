@@ -3,7 +3,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { EchoApi } from '../shared/types';
 
-const EVENTS = new Set(['launch:progress', 'launch:log', 'game:state', 'updater:state', 'accounts:changed']);
+const EVENTS = new Set(['launch:progress', 'launch:log', 'game:state', 'updater:state', 'accounts:changed', 'chat:state']);
 const invoke = (ch: string, ...args: unknown[]) => ipcRenderer.invoke(ch, ...args);
 
 const api: EchoApi = {
@@ -37,6 +37,12 @@ const api: EchoApi = {
   news: { list: () => invoke('news:list') },
   server: { status: (id) => invoke('server:status', id) },
   java: { detect: () => invoke('java:detect') },
+  chat: {
+    state: () => invoke('chat:state'),
+    send: (to, text) => invoke('chat:send', to, text),
+    open: (peer) => invoke('chat:open', peer),
+    reconnect: () => invoke('chat:reconnect')
+  },
   updater: {
     state: () => invoke('updater:state'),
     check: () => invoke('updater:check'),

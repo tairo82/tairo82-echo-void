@@ -5,3 +5,4 @@ release/*
 .test-tmp/
 *.log
 .test-tmp-*.log
+chat-server/data/

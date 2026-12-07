@@ -5,6 +5,7 @@
 - Вход только через официальный **Microsoft OAuth** с проверкой лицензии Minecraft: Java Edition, несколько аккаунтов, токены зашифрованы DPAPI.
 - Собственный движок запуска: загрузка Minecraft, библиотек, ассетов и **Java от Mojang** из официальных источников, проверка SHA-1/SHA-512, восстановление файлов, корректные аргументы запуска, автоподключение к серверу.
 - Сервер на **Minecraft 1.21.1 + NeoForge**: лаунчер сам устанавливает NeoForge (как официальный установщик — с прогоном процессоров) и клиентские компоненты **Simple Voice Chat** и **Emotecraft** с проверкой совместимости. Ничего лишнего. Поддерживаются также Fabric и vanilla — меняется одной строкой конфигурации.
+- **Чат игроков**: общий чат и личные сообщения прямо в лаунчере, вход по аккаунту Minecraft, модерация ([docs/CHAT.md](docs/CHAT.md)).
 - Статус сервера и онлайн по протоколу Minecraft (без отдельного API), удалённые новости и конфигурация, собственная система обновлений с проверкой SHA-256.
 - Тёмный «космический» интерфейс на React + Tailwind, русский и английский языки.
 
@@ -27,8 +28,9 @@ npm run dist:win   # Windows: release/EchoOfTheVoid-Setup.exe и release/EchoOfT
 
 1. Адрес сервера → `config/instances.json` (`server.host`).
 2. Client ID Azure, одобренный Mojang → `config/launcher.config.json` ([docs/AUTH_SETUP.md](docs/AUTH_SETUP.md)).
-3. URL новостей и манифеста обновлений ([docs/CONFIGURATION.md](docs/CONFIGURATION.md), [docs/UPDATES.md](docs/UPDATES.md)).
-4. `npm run dist:win` и публикация по [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+3. Сервер чата и его адрес ([docs/CHAT.md](docs/CHAT.md)) — по желанию.
+4. URL новостей и манифеста обновлений ([docs/CONFIGURATION.md](docs/CONFIGURATION.md), [docs/UPDATES.md](docs/UPDATES.md)).
+5. `npm run dist:win` и публикация по [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## Технологии
 
@@ -52,6 +54,7 @@ src/
   renderer/                 интерфейс (React)
     components/ pages/ services/ styles/ i18n/ assets/
 tests/                      модульные (vitest), integration/, e2e/
+chat-server/                сервер чата игроков (Node.js + ws)
 scripts/                    сборка main, dev, иконки, кросс-сборка Windows, манифест обновлений
 docs/                       документация и примеры удалённых JSON
 release/                    готовые exe (после сборки)
@@ -71,6 +74,7 @@ release/                    готовые exe (после сборки)
 
 - [docs/AUTH_SETUP.md](docs/AUTH_SETUP.md) — регистрация приложения Azure и вход Microsoft
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md) — конфигурация, удалённые новости и инстансы, где лежат данные
+- [docs/CHAT.md](docs/CHAT.md) — чат игроков: запуск сервера, шифрование, модерация
 - [docs/UPDATES.md](docs/UPDATES.md) — выпуск обновлений (GitHub Releases / свой сервер)
 - [docs/BUILD_WINDOWS.md](docs/BUILD_WINDOWS.md) — сборка exe, подпись кода
 - [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) — как передать лаунчер игрокам (+ текст инструкции для игроков)
