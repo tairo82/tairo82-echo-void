@@ -145,6 +145,8 @@ export const settingsSchema = z.object({
   logoUrl: optionalUrl,
   heroImageUrl: optionalUrl,
   ogImageUrl: optionalUrl,
+  festiveMode: z.enum(["auto", "on", "off"]).default("auto"),
+  festiveGreeting: z.string().trim().min(2, "Минимум 2 символа").max(200, "Максимум 200 символов"),
 });
 
 /** FormData → объект (поля чекбоксов отсутствуют, если не отмечены). */

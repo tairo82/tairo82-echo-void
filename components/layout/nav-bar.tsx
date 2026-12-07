@@ -10,10 +10,12 @@ import { NAV_LINKS } from "./nav-links";
 import { Logo } from "./logo";
 import { buttonClasses } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { Garland } from "@/components/festive/garland";
+import { SnowToggle } from "@/components/festive/snow-toggle";
 
 type NavUser = { displayName: string; handle: string; avatarUrl: string | null; isStaff: boolean; unread: number } | null;
 
-export function NavBar({ projectName, logoUrl, user }: { projectName: string; logoUrl: string | null; user: NavUser }) {
+export function NavBar({ projectName, logoUrl, user, festive = false }: { projectName: string; logoUrl: string | null; user: NavUser; festive?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -42,7 +44,7 @@ export function NavBar({ projectName, logoUrl, user }: { projectName: string; lo
         Перейти к содержимому
       </a>
       <div className="container-void flex h-16 items-center justify-between gap-6 sm:h-18">
-        <Logo name={projectName} logoUrl={logoUrl} />
+        <Logo name={projectName} logoUrl={logoUrl} festive={festive} />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Основная навигация">
           {NAV_LINKS.map((l) => (
@@ -63,6 +65,7 @@ export function NavBar({ projectName, logoUrl, user }: { projectName: string; lo
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          {festive && <SnowToggle />}
           {user ? (
             <>
               {user.isStaff && (
@@ -149,10 +152,12 @@ export function NavBar({ projectName, logoUrl, user }: { projectName: string; lo
                   </Link>
                 </div>
               )}
+              {festive && <SnowToggle withLabel className="mt-4 self-center" />}
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
+      {festive && !open && <Garland />}
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getSettings, serverAddressLabel } from "@/lib/settings";
+import { festiveActive } from "@/lib/festive";
 import { getLatestNews } from "@/features/news/queries";
 import { getCurrentSeason } from "@/features/seasons/queries";
 import { getProjectStats } from "@/features/stats/queries";
@@ -52,6 +53,7 @@ export default async function HomePage() {
         address={address}
         version={settings.minecraftVersion}
         heroImage={settings.heroImageUrl || "/images/hero-void.svg"}
+        festiveGreeting={festiveActive(settings.festiveMode) ? settings.festiveGreeting : null}
       />
       <AboutSection />
       <WhySection />

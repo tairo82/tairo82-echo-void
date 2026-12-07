@@ -3,13 +3,29 @@
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { NewYearCountdown } from "@/components/festive/new-year-countdown";
 import { ParticleField } from "@/components/effects/particle-field";
 import { buttonClasses } from "@/components/ui/button";
 import { CopyIpButton } from "@/features/server/copy-ip-button";
 import { ServerStatusStrip } from "@/features/server/server-status-strip";
 
-export function Hero({ title, tagline, address, version, heroImage }: { title: string; tagline: string; address: string; version: string; heroImage: string }) {
+export function Hero({
+  title,
+  tagline,
+  address,
+  version,
+  heroImage,
+  festiveGreeting,
+}: {
+  title: string;
+  tagline: string;
+  address: string;
+  version: string;
+  heroImage: string;
+  /** Текст поздравления, если включено новогоднее оформление */
+  festiveGreeting?: string | null;
+}) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
@@ -32,6 +48,19 @@ export function Hero({ title, tagline, address, version, heroImage }: { title: s
       </div>
 
       <motion.div style={{ opacity: fade }} className="container-void relative flex flex-col items-center text-center">
+        {festiveGreeting && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="mb-8 flex max-w-xl flex-col items-center gap-1.5 rounded-2xl border border-ember/25 bg-ember/[0.06] px-5 py-3 text-sm text-ink-muted shadow-[0_0_40px_-12px] shadow-ember/40 backdrop-blur-sm"
+          >
+            <p className="flex items-center gap-2 text-ink">
+              <Sparkles className="size-4 shrink-0 text-ember" /> {festiveGreeting}
+            </p>
+            <NewYearCountdown />
+          </motion.div>
+        )}
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="eyebrow mb-6">
           Minecraft · Сюжетное выживание
         </motion.p>

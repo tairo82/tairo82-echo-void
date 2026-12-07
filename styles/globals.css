@@ -230,3 +230,16 @@
 
 /* Скроллбар */
 * { scrollbar-width: thin; scrollbar-color: var(--color-graphite) transparent; }
+
+/* ── Новогоднее оформление ─────────────────────────────────── */
+.garland-bulb {
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: garland-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes garland-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland-bulb { animation: none; }
+}

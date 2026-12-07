@@ -2,7 +2,7 @@
 
 import { AdminForm } from "@/components/admin/admin-form";
 import { ImageField } from "@/components/admin/image-field";
-import { Checkbox, Field, Input } from "@/components/ui/form";
+import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/types";
 
@@ -10,6 +10,7 @@ type S = {
   projectName: string; tagline: string; serverAddress: string; serverPort: number; minecraftVersion: string; statusEnabled: boolean; registrationOpen: boolean;
   discordUrl: string | null; telegramUrl: string | null; youtubeUrl: string | null; vkUrl: string | null; tiktokUrl: string | null;
   logoUrl: string | null; heroImageUrl: string | null; ogImageUrl: string | null;
+  festiveMode: string; festiveGreeting: string;
 };
 
 export function SettingsForm({ action, s: v }: { action: (s: ActionState, fd: FormData) => Promise<ActionState>; s: S }) {
@@ -48,6 +49,22 @@ export function SettingsForm({ action, s: v }: { action: (s: ActionState, fd: Fo
             <ImageField name="logoUrl" label="Логотип (квадрат)" defaultValue={v.logoUrl} kind="branding" errors={s.fieldErrors?.logoUrl} />
             <ImageField name="heroImageUrl" label="Фон главного экрана" defaultValue={v.heroImageUrl} kind="branding" errors={s.fieldErrors?.heroImageUrl} />
             <ImageField name="ogImageUrl" label="Изображение для соцсетей (Open Graph, 1200×630)" defaultValue={v.ogImageUrl} kind="branding" errors={s.fieldErrors?.ogImageUrl} />
+          </section>
+          <section className={box}>
+            <h2 className="font-display text-ink">Новогоднее оформление</h2>
+            <p className="text-sm text-ink-muted">Снег, гирлянда под шапкой, колпак на логотипе и поздравление с отсчётом до Нового года на главной. Посетитель может выключить снег у себя кнопкой со снежинкой.</p>
+            <div className="grid gap-5 sm:grid-cols-[240px_1fr]">
+              <Field label="Когда показывать" name="festiveMode" errors={s.fieldErrors?.festiveMode}>
+                <Select id="festiveMode" name="festiveMode" defaultValue={v.festiveMode}>
+                  <option value="auto">Автоматически: 1 декабря — 14 января</option>
+                  <option value="on">Всегда включено</option>
+                  <option value="off">Выключено</option>
+                </Select>
+              </Field>
+              <Field label="Поздравление на главной" name="festiveGreeting" errors={s.fieldErrors?.festiveGreeting} hint="До 200 символов">
+                <Input id="festiveGreeting" name="festiveGreeting" defaultValue={v.festiveGreeting} maxLength={200} />
+              </Field>
+            </div>
           </section>
           <SubmitButton size="lg">Сохранить настройки</SubmitButton>
         </>

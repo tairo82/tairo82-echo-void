@@ -465,6 +465,9 @@ model ServerSettings {
   heroImageUrl   String?
   ogImageUrl     String?
   registrationOpen Boolean @default(true)
+  /// Новогоднее оформление: auto — с 1 декабря по 14 января (МСК), on — всегда, off — выключено
+  festiveMode    String   @default("auto") @db.VarChar(8)
+  festiveGreeting String  @default("С наступающим Новым годом! Пусть в новом году Пустота будет к вам благосклонна.") @db.VarChar(200)
   updatedAt      DateTime @updatedAt
 }
 
