@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSnowOff } from "./snow-pref";
 
 /**
@@ -10,6 +11,9 @@ import { useSnowOff } from "./snow-pref";
 export function Snowfall() {
   const off = useSnowOff();
   const ref = useRef<HTMLCanvasElement>(null);
+  // Рисуем прямо в <body>: у шапки есть backdrop-filter, внутри неё fixed-элемент обрезался бы
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (off) return;
@@ -83,8 +87,8 @@ export function Snowfall() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [off]);
+  }, [off, mounted]);
 
-  if (off) return null;
-  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-40 h-full w-full" aria-hidden />;
+  if (off || !mounted) return null;
+  return createPortal(<canvas ref={ref} className="pointer-events-none fixed inset-0 z-40 h-full w-full" aria-hidden />, document.body);
 }

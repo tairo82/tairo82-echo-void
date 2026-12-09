@@ -12,6 +12,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Garland } from "@/components/festive/garland";
 import { SnowToggle } from "@/components/festive/snow-toggle";
+import { Snowfall } from "@/components/festive/snowfall";
 
 type NavUser = { displayName: string; handle: string; avatarUrl: string | null; isStaff: boolean; unread: number } | null;
 
@@ -158,6 +159,7 @@ export function NavBar({ projectName, logoUrl, user, festive = false }: { projec
         )}
       </AnimatePresence>
       {festive && !open && <Garland />}
+      {festive && <Snowfall />}
     </header>
   );
 }
