@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, ChevronDown, Sparkles, Users } from "lucide-react";
+import type { CommunityLink } from "@/lib/launch";
 import { NewYearCountdown } from "@/components/festive/new-year-countdown";
 import { ParticleField } from "@/components/effects/particle-field";
 import { buttonClasses } from "@/components/ui/button";
@@ -17,6 +18,7 @@ export function Hero({
   version,
   heroImage,
   festiveGreeting,
+  prelaunch,
 }: {
   title: string;
   tagline: string;
@@ -25,6 +27,8 @@ export function Hero({
   heroImage: string;
   /** Текст поздравления, если включено новогоднее оформление */
   festiveGreeting?: string | null;
+  /** Сервер ещё не открыт: вместо IP и статуса — «Скоро открытие» и ссылка на сообщество */
+  prelaunch?: { text: string; community: CommunityLink } | null;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -99,9 +103,19 @@ export function Hero({
           transition={{ duration: 0.8, delay: 1.15 }}
           className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
         >
-          <Link href="/server" className={buttonClasses("primary", "lg", "w-full sm:w-auto")}>
-            Начать приключение <ArrowRight className="size-4" />
-          </Link>
+          {prelaunch ? (
+            <a
+              href={prelaunch.community.href}
+              {...(prelaunch.community.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className={buttonClasses("primary", "lg", "w-full sm:w-auto")}
+            >
+              <Users className="size-4" /> Присоединиться к сообществу
+            </a>
+          ) : (
+            <Link href="/server" className={buttonClasses("primary", "lg", "w-full sm:w-auto")}>
+              Начать приключение <ArrowRight className="size-4" />
+            </Link>
+          )}
           <Link href="/lore" className={buttonClasses("secondary", "lg", "w-full sm:w-auto")}>
             Узнать историю
           </Link>
@@ -113,10 +127,23 @@ export function Hero({
           transition={{ duration: 0.8, delay: 1.35 }}
           className="mt-12 flex w-full max-w-3xl flex-col items-stretch gap-3 md:flex-row md:items-center"
         >
-          <CopyIpButton address={address} className="justify-between md:justify-start" />
-          <div className="flex-1">
-            <ServerStatusStrip configuredVersion={version} />
-          </div>
+          {prelaunch ? (
+            <div className="panel flex w-full flex-col items-center justify-center gap-x-6 gap-y-2 px-6 py-4 text-center sm:flex-row">
+              <span className="inline-flex items-center gap-2 font-display text-sm tracking-[0.2em] text-frost-300 uppercase">
+                <span className="size-2 animate-pulse-soft rounded-full bg-frost-400" /> Скоро открытие
+              </span>
+              <span className="inline-flex items-center gap-2 text-sm text-ink-muted">
+                <CalendarClock className="size-4 text-ink-faint" /> {prelaunch.text} · Minecraft {version}
+              </span>
+            </div>
+          ) : (
+            <>
+              <CopyIpButton address={address} className="justify-between md:justify-start" />
+              <div className="flex-1">
+                <ServerStatusStrip configuredVersion={version} />
+              </div>
+            </>
+          )}
         </motion.div>
       </motion.div>
 

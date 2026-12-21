@@ -3,14 +3,15 @@ import { ArrowRight, Compass, Flame, Map, MessagesSquare, ScrollText, Shield, Sp
 import { Reveal } from "@/components/effects/reveal";
 import { CountUp } from "@/components/effects/count-up";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { SeasonStatusBadge } from "@/components/ui/badge";
 import { Markdown } from "@/components/ui/markdown";
 import { Accordion } from "@/components/ui/accordion";
 import { NewsCard } from "@/components/content/news-card";
 import { roman } from "@/components/content/season-card";
 import { CopyIpButton } from "@/features/server/copy-ip-button";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
+import type { CommunityLink } from "@/lib/launch";
 import { SEASON_EVENT_KIND_LABELS } from "@/lib/labels";
 
 /* ── 1. О проекте ───────────────────────────────── */
@@ -136,7 +137,7 @@ type SeasonData = {
   events: { id: string; title: string; date: Date; kind: string }[];
 } | null;
 
-export function CurrentSeasonSection({ season }: { season: SeasonData }) {
+export function CurrentSeasonSection({ season, launchText }: { season: SeasonData; launchText: string | null }) {
   if (!season) return null;
   return (
     <section className="relative py-24 sm:py-32">
@@ -151,13 +152,17 @@ export function CurrentSeasonSection({ season }: { season: SeasonData }) {
             <div className="relative grid gap-10 p-7 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:p-16">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <p className="eyebrow">Текущий сезон</p>
+                  <p className="eyebrow">{season.status === "UPCOMING" ? "Первым откроется" : "Текущий сезон"}</p>
                   <SeasonStatusBadge status={season.status} />
                 </div>
                 <p className="mt-6 text-sm tracking-[0.25em] text-ink-faint uppercase">{season.subtitle ?? `Сезон ${roman(season.number)}`}</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold text-ink sm:text-5xl">{season.title}</h2>
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">{season.description}</p>
-                {season.startDate && <p className="mt-4 text-sm text-ink-faint">Старт: {formatDate(season.startDate)}</p>}
+                {season.startDate ? (
+                  <p className="mt-4 text-sm text-ink-faint">Старт: {formatDate(season.startDate)}</p>
+                ) : (
+                  season.status === "UPCOMING" && <p className="mt-4 text-sm text-ink-faint">{launchText ?? "Дата старта будет объявлена"}</p>
+                )}
                 <div className="mt-8 flex flex-wrap gap-3">
                   <ButtonLink href={`/seasons/${season.slug}`}>
                     Страница сезона <ArrowRight className="size-4" />
@@ -260,12 +265,14 @@ export function StatsSection({ stats }: { stats: { users: number; linked: number
     { label: "Привязанных аккаунтов", value: stats.linked },
     { label: "Выдано достижений", value: stats.achievementsGranted },
     { label: "Записей в энциклопедии", value: stats.loreArticles },
-  ];
+  ].filter((it) => it.value > 0); // нули не показываем: блок появится, когда будут данные
+  if (!items.length) return null;
+  const cols = items.length >= 4 ? "lg:grid-cols-4" : items.length === 3 ? "lg:grid-cols-3" : "";
   return (
     <section className="py-24 sm:py-28">
       <div className="container-void">
         <SectionHeading eyebrow="Статистика" title="Проект в цифрах" description="Данные обновляются в реальном времени из базы проекта." align="center" />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className={cn("mx-auto grid gap-4", items.length === 1 ? "max-w-xs grid-cols-1" : "grid-cols-2", items.length === 2 && "max-w-2xl", cols)}>
           {items.map((it, i) => (
             <Reveal key={it.label} delay={i * 0.06}>
               <div className="panel p-6 text-center sm:p-8">
@@ -347,7 +354,7 @@ export function FaqSection({ items }: { items: { id: string; question: string; a
 }
 
 /* ── 10. Финальный блок ─────────────────────────── */
-export function FinalCtaSection({ address }: { address: string }) {
+export function FinalCtaSection({ address, prelaunch }: { address: string; prelaunch: { text: string; community: CommunityLink } | null }) {
   return (
     <section className="relative overflow-hidden py-32 sm:py-44">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -358,9 +365,21 @@ export function FinalCtaSection({ address }: { address: string }) {
         <Reveal>
           <p className="eyebrow mb-6">Пустота зовёт</p>
           <h2 className="mx-auto max-w-4xl font-display text-4xl font-bold text-glow sm:text-6xl lg:text-7xl">Твоё эхо ещё не прозвучало</h2>
-          <p className="mx-auto mt-8 max-w-xl text-lg text-ink-muted">Скопируй адрес, зайди на сервер и стань частью истории, которая пишется прямо сейчас.</p>
+          <p className="mx-auto mt-8 max-w-xl text-lg text-ink-muted">
+            {prelaunch
+              ? `Сервер готовится к открытию. ${prelaunch.text}. Присоединяйся к сообществу, чтобы не пропустить старт.`
+              : "Скопируй адрес, зайди на сервер и стань частью истории, которая пишется прямо сейчас."}
+          </p>
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <CopyIpButton address={address} />
+            {prelaunch ? (
+              prelaunch.community.external && (
+                <a href={prelaunch.community.href} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
+                  <Users className="size-4" /> Присоединиться к сообществу
+                </a>
+              )
+            ) : (
+              <CopyIpButton address={address} />
+            )}
             <ButtonLink href="/register" size="lg">
               Создать аккаунт <ArrowRight className="size-4" />
             </ButtonLink>

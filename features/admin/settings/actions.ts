@@ -12,7 +12,7 @@ import type { ActionState } from "@/types";
 export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
     const user = await assertPermission("settings.manage");
-    const parsed = settingsSchema.safeParse(formToObject(fd, ["statusEnabled", "registrationOpen"]));
+    const parsed = settingsSchema.safeParse(formToObject(fd, ["statusEnabled", "registrationOpen", "serverLaunched"]));
     if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
     const before = await db.serverSettings.findUnique({ where: { id: 1 } });
     await db.serverSettings.upsert({ where: { id: 1 }, update: parsed.data, create: { id: 1, ...parsed.data } });

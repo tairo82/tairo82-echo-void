@@ -50,7 +50,7 @@ describe("контент", () => {
     expect(r.success).toBe(false);
   });
   it("адрес сервера без схемы и порта", () => {
-    const base = { projectName: "Эхо", tagline: "Слоган", serverPort: "25565", minecraftVersion: "1.21.4", statusEnabled: true, registrationOpen: true, discordUrl: "", telegramUrl: "", youtubeUrl: "", vkUrl: "", tiktokUrl: "", logoUrl: "", heroImageUrl: "", ogImageUrl: "", festiveMode: "auto", festiveGreeting: "С Новым годом!" };
+    const base = { projectName: "Эхо", tagline: "Слоган", serverPort: "25565", minecraftVersion: "1.21.4", statusEnabled: true, registrationOpen: true, discordUrl: "", telegramUrl: "", youtubeUrl: "", vkUrl: "", tiktokUrl: "", logoUrl: "", heroImageUrl: "", ogImageUrl: "", festiveMode: "auto", festiveGreeting: "С Новым годом!", serverLaunched: false, launchDate: "" };
     expect(settingsSchema.safeParse({ ...base, serverAddress: "play.example.com" }).success).toBe(true);
     expect(settingsSchema.safeParse({ ...base, serverAddress: "http://x" }).success).toBe(false);
     expect(settingsSchema.safeParse({ ...base, serverAddress: "play.example.com", festiveMode: "always" }).success).toBe(false);

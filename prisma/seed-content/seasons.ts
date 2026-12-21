@@ -6,8 +6,8 @@ export const SEASONS = [
     slug: "season-1-probuzhdenie",
     title: "Пробуждение",
     subtitle: "Сезон I",
-    status: "ACTIVE",
-    startDate: "2026-11-14",
+    status: "UPCOMING",
+    startDate: null as string | null,
     endDate: null as string | null,
     accentColor: "#8b5cf6",
     coverUrl: "/images/seasons/season-1.svg",
@@ -34,14 +34,8 @@ export const SEASONS = [
 - **Сюжетные флаги** — участие в ключевых событиях открывает скрытые материалы лора на сайте.
 - **Фракции** — выбор между Хранителями и Орденом Отзвука влияет на задания и финал сезона.
 - **Шрамы** — запечатанные Разломы оставляют зоны с редкими ресурсами.`,
-    events: [
-      { date: "2026-11-14", kind: "MILESTONE", title: "Открытие сезона", description: "Сервер открывает двери. Первые путники прибывают в пограничный лагерь." },
-      { date: "2026-11-15", kind: "STORY", title: "Звук в ночи", description: "Над Серым Перевалом раскрывается первый Разлом. Его слышит весь мир." },
-      { date: "2026-11-19", kind: "STORY", title: "Архив найден", description: "Игроки находят вход в Архив Хранителей и пробуждают Вейру." },
-      { date: "2026-11-22", kind: "EVENT", title: "Первый Ритуал", description: "Общее событие сервера: запечатывание Разлома у Серого Перевала." },
-      { date: "2026-11-27", kind: "UPDATE", title: "Обновление «Резонанс»", description: "Добавлена шкала Резонанса и новые твари-отзвуки." },
-      { date: "2026-12-01", kind: "STORY", title: "Голоса в камне", description: "Появляется Кассиан Безгласный. Основан Орден Отзвука." },
-    ],
+    // События добавляются в админке, когда они действительно происходят
+    events: [] as { date: string; kind: string; title: string; description: string }[],
   },
   {
     number: 2,

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSettings, serverAddressLabel } from "@/lib/settings";
 import { Logo } from "./logo";
 import { CopyIpButton } from "@/features/server/copy-ip-button";
+import { launchText } from "@/lib/launch";
 
 export async function SiteFooter() {
   const s = await getSettings();
@@ -27,7 +28,13 @@ export async function SiteFooter() {
           <Logo name={s.projectName} logoUrl={s.logoUrl} />
           <p className="mt-5 text-sm leading-relaxed text-ink-muted">{s.tagline}</p>
           <div className="mt-6">
-            <CopyIpButton address={serverAddressLabel(s)} compact />
+            {s.serverLaunched ? (
+              <CopyIpButton address={serverAddressLabel(s)} compact />
+            ) : (
+              <p className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs text-ink-muted">
+                <span className="size-1.5 rounded-full bg-frost-400" /> Скоро открытие · {launchText(s)}
+              </p>
+            )}
           </div>
           {socials.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2">

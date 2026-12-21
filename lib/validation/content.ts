@@ -137,6 +137,8 @@ export const settingsSchema = z.object({
   minecraftVersion: z.string().trim().min(1).max(40),
   statusEnabled: bool,
   registrationOpen: bool,
+  serverLaunched: bool,
+  launchDate: optionalDate,
   discordUrl: optionalUrl,
   telegramUrl: optionalUrl,
   youtubeUrl: optionalUrl,

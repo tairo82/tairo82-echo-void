@@ -5,12 +5,13 @@ import { ImageField } from "@/components/admin/image-field";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/types";
+import { toDateInput } from "@/lib/utils";
 
 type S = {
   projectName: string; tagline: string; serverAddress: string; serverPort: number; minecraftVersion: string; statusEnabled: boolean; registrationOpen: boolean;
   discordUrl: string | null; telegramUrl: string | null; youtubeUrl: string | null; vkUrl: string | null; tiktokUrl: string | null;
   logoUrl: string | null; heroImageUrl: string | null; ogImageUrl: string | null;
-  festiveMode: string; festiveGreeting: string;
+  festiveMode: string; festiveGreeting: string; serverLaunched: boolean; launchDate: Date | null;
 };
 
 export function SettingsForm({ action, s: v }: { action: (s: ActionState, fd: FormData) => Promise<ActionState>; s: S }) {
@@ -35,6 +36,16 @@ export function SettingsForm({ action, s: v }: { action: (s: ActionState, fd: Fo
               <Field label="Версия Minecraft" name="minecraftVersion" errors={s.fieldErrors?.minecraftVersion}><Input name="minecraftVersion" defaultValue={v.minecraftVersion} /></Field>
             </div>
             <Checkbox name="statusEnabled" defaultChecked={v.statusEnabled} label="Проверять статус сервера (Server List Ping) и показывать онлайн" />
+            <div className="rounded-xl border border-line p-4 sm:p-5">
+              <Checkbox
+                name="serverLaunched"
+                defaultChecked={v.serverLaunched}
+                label={<><b className="text-ink">Сервер открыт для игроков.</b> Пока галочка снята, сайт показывает «Скоро открытие»: без IP, статуса и инструкции по подключению, с кнопкой «Присоединиться к сообществу» (ведёт на первую указанную соцсеть, иначе на регистрацию).</>}
+              />
+              <Field label="Дата открытия" name="launchDate" errors={s.fieldErrors?.launchDate} hint="Оставьте пустым, чтобы показывать «Дата открытия будет объявлена»" className="mt-4 max-w-xs">
+                <Input id="launchDate" name="launchDate" type="date" defaultValue={toDateInput(v.launchDate)} />
+              </Field>
+            </div>
           </section>
           <section className={box}>
             <h2 className="font-display text-ink">Сообщество и соцсети</h2>

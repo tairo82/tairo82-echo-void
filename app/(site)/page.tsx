@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getSettings, serverAddressLabel } from "@/lib/settings";
 import { festiveActive } from "@/lib/festive";
+import { communityLink, launchText } from "@/lib/launch";
 import { getLatestNews } from "@/features/news/queries";
 import { getCurrentSeason } from "@/features/seasons/queries";
 import { getProjectStats } from "@/features/stats/queries";
@@ -33,6 +34,7 @@ export default async function HomePage() {
     getDiscordMemberCounts(settings.discordUrl),
   ]);
   const address = serverAddressLabel(settings);
+  const prelaunch = settings.serverLaunched ? null : { text: launchText(settings), community: communityLink(settings) };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,17 +56,18 @@ export default async function HomePage() {
         version={settings.minecraftVersion}
         heroImage={settings.heroImageUrl || "/images/hero-void.svg"}
         festiveGreeting={festiveActive(settings.festiveMode) ? settings.festiveGreeting : null}
+        prelaunch={prelaunch}
       />
       <AboutSection />
       <WhySection />
       <FeaturesSection />
-      <CurrentSeasonSection season={season} />
+      <CurrentSeasonSection season={season} launchText={prelaunch?.text ?? null} />
       <LatestNewsSection news={news} />
       <StorySection prologue={prologue?.summary ?? null} />
       <StatsSection stats={stats} />
       <DiscordSection url={settings.discordUrl} members={discord} />
       <FaqSection items={faq} />
-      <FinalCtaSection address={address} />
+      <FinalCtaSection address={address} prelaunch={prelaunch} />
     </>
   );
 }
