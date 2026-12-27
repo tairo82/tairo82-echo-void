@@ -8,7 +8,7 @@ import { PROTOCOL_INTRO } from "@/features/protocol/content";
 export const metadata: Metadata = pageMetadata({
   title: "Протокол выживания",
   description:
-    "Вики режима «ЭХО: Протокол выживания»: один Охотник против шести или двое против двенадцати. Правила матча, Охотники, специализации, ловушки, предметы, карты, магазин и команды.",
+    "Вики режима «ЭХО: Протокол выживания»: один Охотник против шести или двое против двенадцати. Правила матча, Охотники, уровни и улучшения, специализации, ловушки, предметы, карты, магазин и команды.",
   path: "/protocol",
 });
 
@@ -18,13 +18,14 @@ const HUNTERS = [
   ["watcher", "Наблюдатель"],
   ["keeper", "Смотритель"],
   ["ringer", "Звонарь"],
+  ["puppeteer", "Кукловод"],
 ] as const;
 
 export default function ProtocolPage() {
   return (
     <>
       <PageHeader eyebrow="Режим · хоррор" title="ЭХО: Протокол выживания" description={PROTOCOL_INTRO}>
-        <ul className="grid max-w-3xl grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-4">
+        <ul className="grid max-w-4xl grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-4">
           {HUNTERS.map(([id, name]) => (
             <li key={id}>
               <a href="#hunters" data-pw-nav className="group block rounded-2xl border border-danger/20 bg-gradient-to-b from-danger/[0.12] to-transparent p-2 text-center transition hover:border-danger/50 sm:p-3">
