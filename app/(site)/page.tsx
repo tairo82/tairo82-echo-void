@@ -52,7 +52,7 @@ export default async function HomePage() {
       <Hero
         title={settings.projectName}
         tagline={settings.tagline.replace(/^«|»$/g, "")}
-        address={address}
+        address={prelaunch ? "" : address}
         version={settings.minecraftVersion}
         heroImage={settings.heroImageUrl || "/images/hero-void.svg"}
         festiveGreeting={festiveActive(settings.festiveMode) ? settings.festiveGreeting : null}
