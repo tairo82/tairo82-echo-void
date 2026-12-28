@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.docPage.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     db.user.findMany({ where: { profilePublic: true, bannedAt: null }, select: { handle: true, updatedAt: true }, take: 5000 }),
   ]);
-  const staticPages = ["", "/server", "/seasons", "/lore", "/news", "/docs", "/players", "/protocol"].map((p) => ({ url: `${base}${p}`, changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 }));
+  const staticPages = ["", "/server", "/mods", "/seasons", "/lore", "/news", "/docs", "/players", "/protocol"].map((p) => ({ url: `${base}${p}`, changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 }));
   return [
     ...staticPages,
     ...Object.keys(LORE_CATEGORY_SLUGS).filter((s) => s !== "secret").map((s) => ({ url: `${base}/lore/category/${s}`, priority: 0.6 })),

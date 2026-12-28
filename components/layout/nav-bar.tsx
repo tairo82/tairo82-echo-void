@@ -47,13 +47,13 @@ export function NavBar({ projectName, logoUrl, user, festive = false }: { projec
       <div className="container-void flex h-16 items-center justify-between gap-6 sm:h-18">
         <Logo name={projectName} logoUrl={logoUrl} festive={festive} />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Основная навигация">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Основная навигация">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               className={cn(
-                "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive(l.href) ? "text-ink" : "text-ink-muted hover:text-ink",
               )}
             >
@@ -65,7 +65,7 @@ export function NavBar({ projectName, logoUrl, user, festive = false }: { projec
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {festive && <SnowToggle />}
           {user ? (
             <>
@@ -96,7 +96,7 @@ export function NavBar({ projectName, logoUrl, user, festive = false }: { projec
         </div>
 
         <button
-          className="grid size-10 place-items-center rounded-xl border border-line-strong text-ink lg:hidden"
+          className="grid size-10 place-items-center rounded-xl border border-line-strong text-ink xl:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -114,7 +114,7 @@ export function NavBar({ projectName, logoUrl, user, festive = false }: { projec
             animate={{ opacity: 1, height: "calc(100dvh - 4rem)" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-y-auto border-t border-line lg:hidden"
+            className="overflow-y-auto border-t border-line xl:hidden"
             aria-label="Мобильная навигация"
           >
             <div className="container-void flex flex-col gap-1 py-6">

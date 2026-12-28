@@ -16,7 +16,7 @@ export async function SiteFooter() {
 
   const columns = [
     { title: "Мир", links: [["/seasons", "Сезоны"], ["/lore", "Лор"], ["/lore/category/timeline", "Хронология"], ["/news", "Новости"]] },
-    { title: "Игрокам", links: [["/server", "Сервер"], ["/protocol", "Протокол выживания"], ["/docs/how-to-connect", "Как подключиться"], ["/docs/beginner-guide", "Руководство новичка"], ["/players", "Игроки"]] },
+    { title: "Игрокам", links: [["/server", "Сервер"], ["/mods", "Скачать моды"], ["/protocol", "Протокол выживания"], ["/docs/how-to-connect", "Как подключиться"], ["/docs/beginner-guide", "Руководство новичка"], ["/players", "Игроки"]] },
     { title: "Документы", links: [["/docs/server-rules", "Правила сервера"], ["/docs/community-rules", "Правила сообщества"], ["/docs/privacy", "Конфиденциальность"], ["/docs/terms", "Соглашение"]] },
   ];
 
