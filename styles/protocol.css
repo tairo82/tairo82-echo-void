@@ -32,7 +32,7 @@
 .pw code { font: 13.5px ui-monospace, Consolas, monospace; background: var(--color-void-800); color: var(--color-rift-300); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 .pw kbd { display: inline-block; min-width: 28px; text-align: center; font: 600 13px var(--font-sans); background: var(--pw-tile); color: #120f24; padding: 3px 8px; border-radius: 6px; }
 .pw .hunter { display: grid; gap: 20px 32px; padding: 28px 0; border-top: 1px solid var(--pw-blood-line); }
-.pw .hunter > img { width: 160px; image-rendering: pixelated; justify-self: center; }
+.pw .hunter > img { width: 160px;  justify-self: center; }
 .pw .hunter h3 { font-size: 28px; }
 .pw .lore { color: #e6b9b2; font-style: italic; }
 .pw .hunter dl { margin: 0; }
@@ -48,7 +48,7 @@
 .pw .bars i { background: var(--pw-red); color: #220402; font: 600 15px var(--font-sans); font-style: normal; padding: 8px 12px; white-space: nowrap; border-radius: 0 8px 8px 0; }
 .pw .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .pw .items li { display: flex; gap: 14px; }
-.pw .items img { flex: none; image-rendering: pixelated; background: var(--color-void-800); border: 1px solid var(--color-line-strong); border-radius: 10px; padding: 5px; width: 56px; height: 56px; }
+.pw .items img { flex: none;  background: var(--color-void-800); border: 1px solid var(--color-line-strong); border-radius: 10px; padding: 5px; width: 56px; height: 56px; }
 .pw .items p { margin: 0; font-size: 15px; }
 .pw .shop { display: grid; gap: 26px 36px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .pw .shop ul, .pw .ach { list-style: none; margin: 0; padding: 0; }
