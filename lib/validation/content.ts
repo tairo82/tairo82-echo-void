@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseMoscowInput } from "@/lib/launch";
 
 const optionalUrl = z
   .string()
@@ -138,7 +139,10 @@ export const settingsSchema = z.object({
   statusEnabled: bool,
   registrationOpen: bool,
   serverLaunched: bool,
-  launchDate: optionalDate,
+  launchDate: z
+    .string()
+    .transform(parseMoscowInput)
+    .refine((d) => d === null || !Number.isNaN(d.getTime()), "Некорректные дата и время"),
   discordUrl: optionalUrl,
   telegramUrl: optionalUrl,
   youtubeUrl: optionalUrl,

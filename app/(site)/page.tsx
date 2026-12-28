@@ -34,7 +34,7 @@ export default async function HomePage() {
     getDiscordMemberCounts(settings.discordUrl),
   ]);
   const address = serverAddressLabel(settings);
-  const prelaunch = settings.serverLaunched ? null : { text: launchText(settings), community: communityLink(settings) };
+  const prelaunch = settings.serverLaunched ? null : { text: launchText(settings), community: communityLink(settings), at: settings.launchDate?.toISOString() ?? null };
 
   const jsonLd = {
     "@context": "https://schema.org",

@@ -5,7 +5,7 @@ import { ImageField } from "@/components/admin/image-field";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/types";
-import { toDateInput } from "@/lib/utils";
+import { toMoscowInput } from "@/lib/launch";
 
 type S = {
   projectName: string; tagline: string; serverAddress: string; serverPort: number; minecraftVersion: string; statusEnabled: boolean; registrationOpen: boolean;
@@ -42,8 +42,8 @@ export function SettingsForm({ action, s: v }: { action: (s: ActionState, fd: Fo
                 defaultChecked={v.serverLaunched}
                 label={<><b className="text-ink">Сервер открыт для игроков.</b> Пока галочка снята, сайт показывает «Скоро открытие»: без IP, статуса и инструкции по подключению, с кнопкой «Присоединиться к сообществу» (ведёт на первую указанную соцсеть, иначе на регистрацию).</>}
               />
-              <Field label="Дата открытия" name="launchDate" errors={s.fieldErrors?.launchDate} hint="Оставьте пустым, чтобы показывать «Дата открытия будет объявлена»" className="mt-4 max-w-xs">
-                <Input id="launchDate" name="launchDate" type="date" defaultValue={toDateInput(v.launchDate)} />
+              <Field label="Дата и время открытия (по Москве)" name="launchDate" errors={s.fieldErrors?.launchDate} hint="Оставьте пустым, чтобы показывать «Дата открытия будет объявлена». Без времени — только дата." className="mt-4 max-w-sm">
+                <Input id="launchDate" name="launchDate" type="datetime-local" defaultValue={toMoscowInput(v.launchDate)} />
               </Field>
             </div>
           </section>

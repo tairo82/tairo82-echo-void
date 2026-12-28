@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight, CalendarClock, ChevronDown, Sparkles, Users } from "lucide-react";
 import type { CommunityLink } from "@/lib/launch";
+import { LaunchCountdown } from "./launch-countdown";
 import { NewYearCountdown } from "@/components/festive/new-year-countdown";
 import { ParticleField } from "@/components/effects/particle-field";
 import { buttonClasses } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export function Hero({
   /** Текст поздравления, если включено новогоднее оформление */
   festiveGreeting?: string | null;
   /** Сервер ещё не открыт: вместо IP и статуса — «Скоро открытие» и ссылка на сообщество */
-  prelaunch?: { text: string; community: CommunityLink } | null;
+  prelaunch?: { text: string; community: CommunityLink; at?: string | null } | null;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -128,13 +129,20 @@ export function Hero({
           className="mt-12 flex w-full max-w-3xl flex-col items-stretch gap-3 md:flex-row md:items-center"
         >
           {prelaunch ? (
-            <div className="panel flex w-full flex-col items-center justify-center gap-x-6 gap-y-2 px-6 py-4 text-center sm:flex-row">
-              <span className="inline-flex items-center gap-2 font-display text-sm tracking-[0.2em] text-frost-300 uppercase">
-                <span className="size-2 animate-pulse-soft rounded-full bg-frost-400" /> Скоро открытие
-              </span>
-              <span className="inline-flex items-center gap-2 text-sm text-ink-muted">
-                <CalendarClock className="size-4 text-ink-faint" /> {prelaunch.text} · Minecraft {version}
-              </span>
+            <div className="panel flex w-full flex-col items-center gap-2 px-6 py-4 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                <span className="inline-flex items-center gap-2 font-display text-sm tracking-[0.2em] whitespace-nowrap text-frost-300 uppercase">
+                  <span className="size-2 animate-pulse-soft rounded-full bg-frost-400" /> Скоро открытие
+                </span>
+                <span className="inline-flex items-center gap-2 text-sm text-ink-muted">
+                  <CalendarClock className="size-4 shrink-0 text-ink-faint" /> {prelaunch.text}
+                </span>
+              </div>
+              {prelaunch.at && (
+                <span className="text-sm whitespace-nowrap text-ink-muted">
+                  <LaunchCountdown at={prelaunch.at} />
+                </span>
+              )}
             </div>
           ) : (
             <>

@@ -367,7 +367,7 @@ export function FinalCtaSection({ address, prelaunch }: { address: string; prela
           <h2 className="mx-auto max-w-4xl font-display text-4xl font-bold text-glow sm:text-6xl lg:text-7xl">Твоё эхо ещё не прозвучало</h2>
           <p className="mx-auto mt-8 max-w-xl text-lg text-ink-muted">
             {prelaunch
-              ? `Сервер готовится к открытию. ${prelaunch.text}. Присоединяйся к сообществу, чтобы не пропустить старт.`
+              ? `Сервер готовится к открытию. ${prelaunch.text.replace(/\.$/, "")}. Присоединяйся к сообществу, чтобы не пропустить старт.`
               : "Скопируй адрес, зайди на сервер и стань частью истории, которая пишется прямо сейчас."}
           </p>
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
