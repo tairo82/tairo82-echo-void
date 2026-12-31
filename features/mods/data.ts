@@ -1,9 +1,9 @@
 /** Состав сборки. Версии совпадают с public/downloads/echo-void-*.mrpack: меняйте их вместе. */
 export const PACK = {
-  version: "1.0.0",
+  version: "1.1.0",
   minecraft: "1.21.1",
   neoforge: "21.1.268",
-  file: "/downloads/echo-void-1.0.0.mrpack",
+  file: "/downloads/echo-void-1.1.0.mrpack",
 };
 
 export type ModItem = { name: string; note: string; url: string; size: number; page?: string };
@@ -13,6 +13,7 @@ export const OWN_MODS: ModItem[] = [
   { name: "Echo: Beyond the Void", note: "Сюжет, эхо-вирус, исследования и лаборатории", url: "/downloads/echovoid-2.0.0.jar", size: 2377419 },
   { name: "ЭХО: Протокол выживания", note: "Режим «Охотник против выживших»", url: "/downloads/echoprotocol-neoforge-1.21.1-0.14.0.jar", size: 4524319 },
   { name: "Меню «Эхо Пустоты»", note: "Главное меню и окна в стиле сервера. Только для игрока, на сервер не ставится", url: "/downloads/echo-void-menu-neoforge-1.21.1-1.1.0.jar", size: 170116 },
+  { name: "Открытие сервера", note: "Событие и подарки первого дня. Только для сервера, игрокам не нужен", url: "/downloads/echo-opening-neoforge-1.21.1-1.3.0.jar", size: 550649 },
 ];
 
 /** Чужие моды: скачиваются только с Modrinth, файлы на сайте не храним. */
